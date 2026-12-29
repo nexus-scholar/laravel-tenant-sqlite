@@ -26,4 +26,6 @@ Do not build a UI.
 - Start with one database per user as the default resolver.
 - Keep tenant business data in SQLite files and package metadata in the app database.
 - Use a dedicated `tenant` connection name.
-- Keep tenant migrations separate from the app's main migrations.[Workspace recovery and transfer](09-workspace-recovery.md)
+- Keep tenant migrations separate from the app's main migrations.
+
+[Workspace recovery and transfer](09-workspace-recovery.md)

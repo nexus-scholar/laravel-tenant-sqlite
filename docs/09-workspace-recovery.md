@@ -68,3 +68,7 @@ $restored = TenantDatabase::restore($workspace, $backup->path, force: true);
 `snapshot` delegates to the existing backup method. `verifyBackup` delegates to `verify`. The separate `ManagesTenantRecovery` contract exposes these additions without changing the original manager interface. The default manager implements both contracts. Custom manager replacements that support recovery must implement both or bind a separate recovery implementation.
 
 Verification and export return `VerificationResult`. Restore and import return `RecoveryResult` with the destination context, verified source and nullable previous path. Successful export, restore and import dispatch `TenantDatabaseExported`, `TenantDatabaseRestored` and `TenantDatabaseImported` respectively. Each carries its result.
+
+## Phase 3 validation
+
+On Windows the full suite passed 64 tests and 350 assertions per combination on Laravel 12.78.0 with PHP 8.3, 8.4 and 8.5, and Laravel 13.49.0 with PHP 8.3 through 8.6. The 11 recovery cases include failed staging moves, rejected registration updates, lock contention, sidecars, altered manifests, missing files, archives and rollback. Both existing Laravel consumer applications passed the data transfer round trip on PHP 8.5. These checks do not simulate power loss, distributed writers or hosted Linux CI.
