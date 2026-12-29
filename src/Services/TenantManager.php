@@ -15,6 +15,9 @@ use NexusScholar\LaravelTenantSqlite\Contracts\ProvisionsTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\ResolvesTenant;
 use NexusScholar\LaravelTenantSqlite\Contracts\PurgesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\TenantDatabaseManager;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantActivationFailed;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantMigrationFailed;
+use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\ArchiveResult;
 use NexusScholar\LaravelTenantSqlite\Support\BackupResult;
 use NexusScholar\LaravelTenantSqlite\Support\InspectionResult;
@@ -50,7 +53,7 @@ class TenantManager implements TenantDatabaseManager
     public function activate(mixed $tenant): TenantContext
     {
         $context = $this->resolveContext($tenant);
-        $this->guardAgainstArchivedOrPurged($context->tenantKey);
+        $this->guardActivation($context);
         $this->connectionManager->activate($context);
         $this->currentTenant = $context;
 
@@ -68,6 +71,10 @@ class TenantManager implements TenantDatabaseManager
         $context = $this->resolveContext($tenant);
 
         if (! is_file($context->databasePath)) {
+            if (TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->exists()) {
+                throw new TenantMigrationFailed('Registered tenant database is missing. Restore it before migrating.');
+            }
+
             $this->provisioner->provision($context);
         }
 
@@ -152,14 +159,20 @@ class TenantManager implements TenantDatabaseManager
         }
     }
 
-    private function guardAgainstArchivedOrPurged(string $tenantKey): void
+    private function guardActivation(TenantContext $context): void
     {
-        $status = \NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord::query()
-            ->where('tenant_key', $tenantKey)
-            ->value('status');
+        $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
 
-        if (in_array($status, ['archived', 'purged'], true)) {
-            throw new \NexusScholar\LaravelTenantSqlite\Exceptions\TenantActivationFailed('Tenant database is archived or purged.');
+        if ($record !== null && $record->status !== 'active') {
+            throw new TenantActivationFailed('Tenant database is archived or purged, or otherwise inactive.');
+        }
+
+        if ($record !== null && $record->database_path !== $context->databasePath) {
+            throw new TenantActivationFailed('Tenant database path differs from its registration.');
+        }
+
+        if (! is_file($context->databasePath)) {
+            throw new TenantActivationFailed('Tenant database is missing. Provision a new tenant or restore its registered file.');
         }
     }
 }

@@ -21,28 +21,47 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
     public function archive(TenantContext $context): ArchiveResult
     {
         $source = $context->databasePath;
-
-        if (! $this->filesystem->exists($source)) {
+        if (! $this->filesystem->isFile($source)) {
             throw new TenantArchiveFailed('Cannot archive a missing tenant database.');
         }
 
-        $path = $this->archivePath($context->tenantKey);
-        $this->filesystem->ensureDirectoryExists(dirname($path));
+        $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
+        if ($record !== null && ($record->database_path !== $source || $record->status !== 'active')) {
+            throw new TenantArchiveFailed('Tenant database is inactive or differs from its registered path.');
+        }
+
+        // Moving only the main file can strand committed WAL pages or a rollback journal.
+        foreach (['-wal', '-shm', '-journal'] as $suffix) {
+            if ($this->filesystem->exists($source . $suffix)) {
+                throw new TenantArchiveFailed('Close all tenant connections and resolve SQLite sidecar files before archiving.');
+            }
+        }
 
         try {
-            $this->filesystem->move($source, $path);
+            $path = $this->archivePath($context->tenantKey);
+            $this->filesystem->ensureDirectoryExists(dirname($path));
+            if ($this->filesystem->exists($path)) {
+                throw new TenantArchiveFailed('Refusing to overwrite an existing tenant archive.');
+            }
 
-            $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
+            if (! $this->filesystem->move($source, $path)
+                || ! $this->filesystem->isFile($path)
+                || $this->filesystem->exists($source)) {
+                throw new TenantArchiveFailed('Failed to move tenant database to the archive.');
+            }
+
             if ($record !== null) {
                 $meta = array_merge($record->meta ?? [], [
                     'archived_path' => $path,
                 ]);
 
-                $record->forceFill([
+                if (! $record->forceFill([
                     'status' => 'archived',
                     'archived_at' => now(),
                     'meta' => $meta,
-                ])->save();
+                ])->save()) {
+                    throw new TenantArchiveFailed("File moved to {$path} but archive metadata was not saved.");
+                }
             }
 
             $result = new ArchiveResult($context, $path, true);
@@ -50,6 +69,8 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
             event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseArchived($result));
 
             return $result;
+        } catch (TenantArchiveFailed $e) {
+            throw $e;
         } catch (Throwable $e) {
             throw new TenantArchiveFailed('Failed to archive tenant database.', previous: $e);
         }
@@ -58,7 +79,7 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
     private function archivePath(string $tenantKey): string
     {
         $root = (string) config('tenant-database.archive.directory', storage_path('app/tenant-archives'));
-        $timestamp = now()->format('Ymd_His');
+        $timestamp = now()->format('Ymd_His_u');
 
         return rtrim($root, DIRECTORY_SEPARATOR)
             . DIRECTORY_SEPARATOR
@@ -68,4 +89,3 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
             . '-tenant.sqlite';
     }
 }
-

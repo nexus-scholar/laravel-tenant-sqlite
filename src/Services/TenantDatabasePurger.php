@@ -26,27 +26,40 @@ class TenantDatabasePurger implements PurgesTenantDatabase
 
         $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
         $path = $context->databasePath;
-        if ($record !== null && isset($record->meta['archived_path'])) {
-            $path = (string) $record->meta['archived_path'];
+        if ($record?->status === 'archived') {
+            $path = (string) ($record->meta['archived_path'] ?? '');
+        } elseif ($record !== null && $this->filesystem->isFile($path)
+            && ($record->status !== 'active' || $record->database_path !== $path)) {
+            throw new TenantPurgeFailed('Tenant database is inactive or differs from its registered path.');
         }
 
-        if (! $this->filesystem->exists($path)) {
+        if (! $this->filesystem->isFile($path)) {
             throw new TenantPurgeFailed('Cannot purge a missing tenant database file.');
         }
 
+        foreach (['-wal', '-shm', '-journal'] as $suffix) {
+            if ($this->filesystem->exists($path . $suffix)) {
+                throw new TenantPurgeFailed('Close all tenant connections and resolve SQLite sidecar files before purging.');
+            }
+        }
+
         try {
-            $this->filesystem->delete($path);
+            if (! $this->filesystem->delete($path) || $this->filesystem->exists($path)) {
+                throw new TenantPurgeFailed('Failed to delete tenant database file.');
+            }
 
             if ($record !== null) {
                 $meta = array_merge($record->meta ?? [], [
                     'purged_path' => $path,
                 ]);
 
-                $record->forceFill([
+                if (! $record->forceFill([
                     'status' => 'purged',
                     'purged_at' => now(),
                     'meta' => $meta,
-                ])->save();
+                ])->save()) {
+                    throw new TenantPurgeFailed('File deleted but purge metadata was not saved.');
+                }
             }
 
             $result = new PurgeResult($context, $path, true);
@@ -54,9 +67,10 @@ class TenantDatabasePurger implements PurgesTenantDatabase
             event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabasePurged($result));
 
             return $result;
+        } catch (TenantPurgeFailed $e) {
+            throw $e;
         } catch (Throwable $e) {
             throw new TenantPurgeFailed('Failed to purge tenant database.', previous: $e);
         }
     }
 }
-

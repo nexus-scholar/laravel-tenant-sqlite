@@ -35,7 +35,7 @@ Responsibilities:
 ### Migrate
 
 ```bash
-php artisan tenant-database:migrate {--tenant=*} {--fresh} {--seed}
+php artisan tenant-database:migrate {--tenant=*} {--fresh} {--force} {--seed}
 ```
 
 Responsibilities:
@@ -45,7 +45,9 @@ Responsibilities:
 - run tenant migrations on the configured tenant connection
 - report success and failures
 
-Tenant migrations should use Laravel migration mechanisms rather than custom SQL runners.
+Ordinary migration without selectors processes all active tenants. A fresh reset deletes data. It requires both `--force` and one or more explicit `--tenant` values. Prefer tenant keys. Numeric owner IDs must be unambiguous. Duplicate selections are collapsed. Target validation happens before the first reset, but execution across files is not atomic. Check the final summary.
+
+Provisioning and migration refuse to recreate missing registered files. Investigate storage and registration before recovery.
 
 ### Inspect
 
@@ -124,21 +126,16 @@ Responsibilities:
 
 ## Backup Strategy
 
-For v1, use simple file-copy backups because each tenant database is already isolated as one SQLite file. That makes backups, archive, and restore much easier than row-level export pipelines.
+The backup service uses SQLite 3.27+ `VACUUM INTO` on a separate connection and checks the resulting file with `PRAGMA integrity_check` before publishing. The snapshot contains committed data. SQLite can renumber implicit rowids during vacuum, so use explicit primary keys for stable identities. ZIP requires ext-zip and space for both the snapshot and archive. A successful file publication followed by a metadata failure requires manual reconciliation.
 
-### Default backup location
+Default output is `storage/app/tenant-backups/{tenant_key}/{timestamp}-{random}-{label}.sqlite` or a ZIP containing the original database filename.
 
-```text
-storage/app/tenant-backups/{tenant_key}/{timestamp}-tenant.sqlite
-```
+### Manual recovery
 
-### Restore flow
-
-1. verify target tenant exists
-2. verify backup file exists
-3. deactivate tenant if active
-4. replace current file with backup copy
-5. reactivate and optionally inspect
+1. Verify the tenant key and registered path. Extract ZIP backups to a clean staging folder. Check database integrity, schema version and expected records there.
+2. Stop all clients, including queue workers. Preserve the original database and any journal, WAL and shared-memory files together for recovery. Never mix old sidecars with a restored file.
+3. For an active registration, install the verified snapshot at the registered path with the appropriate ownership and permissions. Recheck the database before resuming traffic. Archived and purged registrations require separate explicit reconciliation.
+4. Archive and purge require exclusive operational access. They refuse existing SQLite sidecars. Close all clients and let SQLite handle recovery before retrying. The file operation and central metadata update cannot form one transaction.
 
 ## Operational Concerns
 

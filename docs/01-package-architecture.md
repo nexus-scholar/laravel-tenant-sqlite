@@ -44,7 +44,7 @@ At runtime, the package resolves a tenant context, computes the SQLite path, inj
 
 ### 3. Filesystem Layer
 
-The filesystem layer creates directories, creates SQLite files, checks writability, performs copy-based backups, and archives or purges database files.
+The filesystem layer creates directories, creates SQLite files, checks writability, performs SQLite snapshot backups, and archives or purges database files.
 
 ### 4. Migration Layer
 
@@ -180,7 +180,7 @@ Responsibilities:
 
 Responsibilities:
 
-- create copy-based backup artifacts
+- create SQLite snapshot backup artifacts
 - restore from backup
 - verify backup exists and is readable
 - archive old files
