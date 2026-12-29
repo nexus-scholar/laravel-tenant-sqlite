@@ -11,4 +11,3 @@ trait UsesTenantConnection
         return config('tenant-database.connection_name', 'tenant');
     }
 }
-

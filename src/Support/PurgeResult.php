@@ -10,7 +10,5 @@ final class PurgeResult
         public readonly TenantContext $tenant,
         public readonly string $path,
         public readonly bool $purged,
-    ) {
-    }
+    ) {}
 }
-

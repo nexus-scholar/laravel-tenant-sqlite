@@ -35,4 +35,3 @@ it('refuses to purge without force', function (): void {
         ->assertExitCode(1)
         ->expectsOutputToContain('Purge requires --force.');
 });
-

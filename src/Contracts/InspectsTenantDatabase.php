@@ -11,4 +11,3 @@ interface InspectsTenantDatabase
 {
     public function inspect(TenantContext $context): InspectionResult;
 }
-

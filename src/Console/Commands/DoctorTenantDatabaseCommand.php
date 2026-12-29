@@ -21,7 +21,7 @@ class DoctorTenantDatabaseCommand extends Command
             $line = sprintf('%s: %s', $check->label, $check->status);
 
             if ($check->message !== '') {
-                $line .= ' (' . $check->message . ')';
+                $line .= ' ('.$check->message.')';
             }
 
             $this->line($line);
@@ -30,4 +30,3 @@ class DoctorTenantDatabaseCommand extends Command
         return $result->hasFailures() ? self::FAILURE : self::SUCCESS;
     }
 }
-

@@ -8,7 +8,5 @@ use NexusScholar\LaravelTenantSqlite\Support\MigrationResult;
 
 class TenantDatabaseMigrated
 {
-    public function __construct(public readonly MigrationResult $result)
-    {
-    }
+    public function __construct(public readonly MigrationResult $result) {}
 }

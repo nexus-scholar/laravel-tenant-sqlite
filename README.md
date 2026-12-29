@@ -86,7 +86,13 @@ See [operations and manual recovery](docs/04-console-and-operations.md#backup-st
 
 ## Testing
 
+See [tested PHP and Laravel combinations](docs/08-phase-2-compatibility.md) and [worker and configuration behavior](docs/03-config-and-data-model.md#runtime-configuration-and-worker-behavior).
+
+
 ```bash
+composer install
+composer analyse
+composer format:check
 composer test
 ```
 

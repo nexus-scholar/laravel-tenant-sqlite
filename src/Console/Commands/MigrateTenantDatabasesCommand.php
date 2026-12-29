@@ -80,7 +80,7 @@ class MigrateTenantDatabasesCommand extends Command
                 $success++;
             } catch (Throwable $e) {
                 $failed++;
-                $errors[] = "Tenant [{$tenantKey}]: " . $e->getMessage();
+                $errors[] = "Tenant [{$tenantKey}]: ".$e->getMessage();
             }
             $bar->advance();
         }

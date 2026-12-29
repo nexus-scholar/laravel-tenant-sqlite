@@ -17,4 +17,3 @@ class TenantNote extends Model
 
     public $timestamps = false;
 }
-

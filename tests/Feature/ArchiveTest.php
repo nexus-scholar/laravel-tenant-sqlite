@@ -23,4 +23,3 @@ it('archives a tenant database and updates metadata', function (): void {
         ->and($record?->status)->toBe('archived')
         ->and($record?->archived_at)->not->toBeNull();
 });
-

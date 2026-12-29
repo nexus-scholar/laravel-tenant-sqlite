@@ -12,4 +12,3 @@ interface ActivatesTenantConnection
 
     public function deactivate(?string $connectionName = null): void;
 }
-

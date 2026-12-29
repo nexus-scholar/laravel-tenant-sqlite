@@ -24,10 +24,9 @@ class BackupTenantDatabaseCommand extends Command
             $tenants->deactivate();
         }
 
-        $this->line('Tenant key: ' . $result->tenant->tenantKey);
-        $this->line('Backup path: ' . $result->path);
+        $this->line('Tenant key: '.$result->tenant->tenantKey);
+        $this->line('Backup path: '.$result->path);
 
         return self::SUCCESS;
     }
 }
-

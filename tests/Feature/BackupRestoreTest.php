@@ -36,9 +36,9 @@ it('restores committed WAL rows from independent snapshots while a writer stays 
         expect($first->path)->not->toBe($second->path);
 
         foreach ([1 => $first, 2 => $second] as $count => $backup) {
-            $restore = $backup->path . '.restore';
+            $restore = $backup->path.'.restore';
             if ($zip) {
-                $archive = new ZipArchive();
+                $archive = new ZipArchive;
                 expect($archive->open($backup->path))->toBeTrue();
                 $bytes = $archive->getFromName(basename($tenant->databasePath));
                 $archive->close();
@@ -48,12 +48,12 @@ it('restores committed WAL rows from independent snapshots while a writer stays 
                 copy($backup->path, $restore);
             }
 
-            $copy = new PDO('sqlite:' . $restore);
+            $copy = new PDO('sqlite:'.$restore);
             expect($copy->query('PRAGMA integrity_check')->fetchColumn())->toBe('ok')
                 ->and($copy->query('SELECT COUNT(*) FROM sample')->fetchColumn())->toBe($count);
             unset($copy);
         }
-        expect(glob(dirname($first->path) . '/*.part'))->toBe([]);
+        expect(glob(dirname($first->path).'/*.part'))->toBe([]);
     });
 })->with([false, true]);
 

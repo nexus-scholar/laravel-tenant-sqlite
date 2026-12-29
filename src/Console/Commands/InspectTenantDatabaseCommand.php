@@ -19,13 +19,13 @@ class InspectTenantDatabaseCommand extends Command
         $result = $tenants->inspect($this->argument('tenant'));
         $record = TenantDatabaseRecord::query()->where('tenant_key', $result->tenant->tenantKey)->first();
 
-        $this->line('Tenant key: ' . $result->tenant->tenantKey);
-        $this->line('Status: ' . ($record?->status ?? 'unknown'));
-        $this->line('Path: ' . $result->path);
-        $this->line('Exists: ' . ($result->exists ? 'yes' : 'no'));
-        $this->line('Writable: ' . ($result->writable ? 'yes' : 'no'));
-        $this->line('Size bytes: ' . $result->sizeBytes);
-        $this->line('Schema version: ' . ($result->schemaVersion ?? 'n/a'));
+        $this->line('Tenant key: '.$result->tenant->tenantKey);
+        $this->line('Status: '.($record->status ?? 'unknown'));
+        $this->line('Path: '.$result->path);
+        $this->line('Exists: '.($result->exists ? 'yes' : 'no'));
+        $this->line('Writable: '.($result->writable ? 'yes' : 'no'));
+        $this->line('Size bytes: '.$result->sizeBytes);
+        $this->line('Schema version: '.($result->schemaVersion ?? 'n/a'));
 
         if ($result->tables !== []) {
             $this->newLine();
@@ -35,4 +35,3 @@ class InspectTenantDatabaseCommand extends Command
         return self::SUCCESS;
     }
 }
-

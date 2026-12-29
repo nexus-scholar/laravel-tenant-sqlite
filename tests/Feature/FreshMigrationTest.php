@@ -40,7 +40,7 @@ it('resets only confirmed tenants once and preserves the other databases', funct
         TenantDatabase::run($user, fn () => DB::connection('tenant')->table('notes')->insert(['name' => 'Before']));
     }
 
-    $output = new BufferedOutput();
+    $output = new BufferedOutput;
     $result = Artisan::call('tenant-database:migrate', [
         '--tenant' => [$key, (string) $first->id],
         '--fresh' => true,

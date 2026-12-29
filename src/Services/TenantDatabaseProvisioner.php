@@ -6,6 +6,7 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\ProvisionsTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantProvisioningFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\ProvisionResult;
@@ -15,9 +16,7 @@ use Throwable;
 
 class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function provision(TenantContext $context): ProvisionResult
     {
@@ -61,7 +60,7 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
                 schemaVersion: null,
             );
 
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated($result));
+            event(new TenantDatabaseCreated($result));
 
             return $result;
         } catch (Throwable $e) {
@@ -72,7 +71,7 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
     private function applyPragmas(string $path): void
     {
         $pragmas = (array) config('tenant-database.pragmas', []);
-        $pdo = new PDO('sqlite:' . $path);
+        $pdo = new PDO('sqlite:'.$path);
 
         foreach ($pragmas as $name => $value) {
             $normalized = is_bool($value) ? ($value ? 'ON' : 'OFF') : (string) $value;

@@ -205,4 +205,14 @@ Use `UsesTenantConnection` for these:
 - Never store tenant DBs in public web root.
 - Prefer opaque tenant keys over raw numeric IDs in filesystem paths.
 - Validate path traversal safety in the path builder.
-- Require explicit `--force` for destructive purge operations.
+- Require explicit `--force` for destructive purge operations.## Runtime configuration and worker behavior
+
+Set `resolver` and `path_builder` in the published configuration to container-resolvable classes implementing `ResolvesTenant` and `BuildsTenantDatabasePath`. Configure them before the first manager resolution. After changing published configuration, rebuild cached configuration and restart long-lived workers.
+
+The default `auto_provision` setting permits migration to create an unregistered tenant on first use. Set it to false to require an explicit `TenantDatabase::provision($owner)` first. Activation alone never provisions a database. Existing registrations with missing files still require recovery.
+
+Use a dedicated connection name. The runtime SQLite connector applies foreign keys, busy timeout (milliseconds), journal mode and synchronous mode on opening and reconnecting. Changing journal mode requires SQLite to obtain the appropriate locks. Configure it before starting traffic.
+
+Prefer `TenantDatabase::run($owner, $callback)` in a worker. Re-entering the same tenant preserves the current connection. Switching tenants during an active Laravel transaction is rejected. On normal return or exception the manager restores the prior tenant or removes the dynamic connection and restores the host settings. It does not preserve arbitrary session state in a previously opened host PDO. Activation listeners see the new tenant. Restoring an outer scope does not emit a second activation event.
+
+The HTTP middleware selects the authenticated user. The queue middleware reads the job's `tenantKey`. When the selector is absent, middleware passes through without changing an existing scope. Authorize the operation in the application. Pass stable identifiers into jobs and retrieve tenant models inside the scope. Deferred streams and lazy queries must be consumed while the scope is active. These guarantees cover sequential execution and nesting, not overlapping operations sharing the same application container.

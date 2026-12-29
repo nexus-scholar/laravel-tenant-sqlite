@@ -8,7 +8,5 @@ use NexusScholar\LaravelTenantSqlite\Support\ArchiveResult;
 
 class TenantDatabaseArchived
 {
-    public function __construct(public readonly ArchiveResult $result)
-    {
-    }
+    public function __construct(public readonly ArchiveResult $result) {}
 }

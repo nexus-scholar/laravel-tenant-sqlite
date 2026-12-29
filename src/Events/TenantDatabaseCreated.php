@@ -8,7 +8,5 @@ use NexusScholar\LaravelTenantSqlite\Support\ProvisionResult;
 
 class TenantDatabaseCreated
 {
-    public function __construct(public readonly ProvisionResult $result)
-    {
-    }
+    public function __construct(public readonly ProvisionResult $result) {}
 }

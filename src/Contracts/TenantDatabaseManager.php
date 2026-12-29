@@ -38,4 +38,3 @@ interface TenantDatabaseManager
 
     public function run(mixed $tenant, callable $callback): mixed;
 }
-

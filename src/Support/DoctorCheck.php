@@ -11,8 +11,7 @@ final class DoctorCheck
         public readonly string $status,
         public readonly string $message,
         public readonly bool $required,
-    ) {
-    }
+    ) {}
 
     public static function pass(string $label, string $message = ''): self
     {
@@ -34,4 +33,3 @@ final class DoctorCheck
         return $this->status === 'fail';
     }
 }
-

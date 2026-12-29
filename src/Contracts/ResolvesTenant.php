@@ -10,4 +10,3 @@ interface ResolvesTenant
 {
     public function resolve(mixed $tenant): TenantContext;
 }
-

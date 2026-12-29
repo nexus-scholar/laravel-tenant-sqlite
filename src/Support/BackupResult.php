@@ -9,7 +9,5 @@ final class BackupResult
     public function __construct(
         public readonly TenantContext $tenant,
         public readonly string $path,
-    ) {
-    }
+    ) {}
 }
-

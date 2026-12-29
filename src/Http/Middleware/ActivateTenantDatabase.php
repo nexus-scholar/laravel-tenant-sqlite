@@ -15,14 +15,10 @@ class ActivateTenantDatabase
     {
         $tenant = $request->user();
 
-        if ($tenant !== null) {
-            TenantDatabase::activate($tenant);
+        if ($tenant === null) {
+            return $next($request);
         }
 
-        try {
-            return $next($request);
-        } finally {
-            TenantDatabase::deactivate();
-        }
+        return TenantDatabase::run($tenant, fn () => $next($request));
     }
 }

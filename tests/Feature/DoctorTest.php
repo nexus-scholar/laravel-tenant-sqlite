@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use NexusScholar\LaravelTenantSqlite\Services\TenantDatabaseDoctor;
-use NexusScholar\LaravelTenantSqlite\Tests\Fixtures\Models\TestUser;
 
 it('reports diagnostics with a config warning when the config file is not published', function (): void {
     File::ensureDirectoryExists(config('tenant-database.base_path'));
@@ -20,7 +19,7 @@ it('reports diagnostics with a config warning when the config file is not publis
 });
 
 it('flags a missing base path as a failure', function (): void {
-    config()->set('tenant-database.base_path', __DIR__ . '/temp/missing-doctor-base-path');
+    config()->set('tenant-database.base_path', __DIR__.'/temp/missing-doctor-base-path');
 
     $result = app(TenantDatabaseDoctor::class)->diagnose();
 
@@ -42,4 +41,3 @@ it('flags a missing metadata table as a failure', function (): void {
         ->and($metadataCheck?->status)->toBe('fail')
         ->and($metadataCheck?->message)->toContain('tenant_databases is missing');
 });
-

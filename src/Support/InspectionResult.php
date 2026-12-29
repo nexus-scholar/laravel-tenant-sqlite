@@ -15,7 +15,5 @@ final class InspectionResult
         public readonly array $tables,
         public readonly ?string $schemaVersion,
         public readonly array $pragmas,
-    ) {
-    }
+    ) {}
 }
-

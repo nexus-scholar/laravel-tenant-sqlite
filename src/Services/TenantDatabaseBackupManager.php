@@ -6,19 +6,19 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\BacksUpTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseBackedUp;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantBackupFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\BackupResult;
 use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
 use PDO;
+use Pdo\Sqlite;
 use Throwable;
 use ZipArchive;
 
 class TenantDatabaseBackupManager implements BacksUpTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function backup(TenantContext $context, ?string $name = null, bool $compress = false): BackupResult
     {
@@ -38,11 +38,11 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
             throw new TenantBackupFailed('Backup name must be a file label.');
         }
 
-        $prefix = $directory . DIRECTORY_SEPARATOR . now()->format('Ymd_His')
-            . '-' . bin2hex(random_bytes(8)) . '-' . ($label === '' ? 'tenant' : $label);
-        $path = $prefix . ($compress ? '.zip' : '.sqlite');
-        $snapshot = $prefix . '.sqlite.part';
-        $archive = $prefix . '.zip.part';
+        $prefix = $directory.DIRECTORY_SEPARATOR.now()->format('Ymd_His')
+            .'-'.bin2hex(random_bytes(8)).'-'.($label === '' ? 'tenant' : $label);
+        $path = $prefix.($compress ? '.zip' : '.sqlite');
+        $snapshot = $prefix.'.sqlite.part';
+        $archive = $prefix.'.zip.part';
 
         try {
             $this->filesystem->ensureDirectoryExists($directory);
@@ -82,7 +82,7 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
 
         $result = new BackupResult($context, $path);
 
-        event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseBackedUp($result));
+        event(new TenantDatabaseBackedUp($result));
 
         return $result;
     }
@@ -91,18 +91,18 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
     {
         $root = (string) config('tenant-database.backup.directory', storage_path('app/tenant-backups'));
 
-        return rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $tenantKey;
+        return rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$tenantKey;
     }
 
     private function snapshot(string $source, string $target): void
     {
         // Keep the caller's transaction untouched and never create a missing source.
         $flags = PHP_VERSION_ID >= 80400
-            ? [\Pdo\Sqlite::ATTR_OPEN_FLAGS => \Pdo\Sqlite::OPEN_READWRITE]
+            ? [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]
             : [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE];
-        $db = new PDO('sqlite:' . $source, options: $flags);
+        $db = new PDO('sqlite:'.$source, options: $flags);
         $db->prepare('VACUUM INTO ?')->execute([$target]);
-        $copy = new PDO('sqlite:' . $target, options: $flags);
+        $copy = new PDO('sqlite:'.$target, options: $flags);
         if ($copy->query('PRAGMA integrity_check')->fetchAll(PDO::FETCH_COLUMN) !== ['ok']) {
             throw new TenantBackupFailed('SQLite snapshot failed integrity verification.');
         }
@@ -114,7 +114,7 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
             throw new TenantBackupFailed('ZIP compression is not available on this system.');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($target, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new TenantBackupFailed('Failed to create backup archive.');
         }

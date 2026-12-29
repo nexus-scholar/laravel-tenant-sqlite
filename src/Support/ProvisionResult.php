@@ -12,7 +12,5 @@ final class ProvisionResult
         public readonly bool $created,
         public readonly bool $bootstrapped,
         public readonly ?string $schemaVersion,
-    ) {
-    }
+    ) {}
 }
-

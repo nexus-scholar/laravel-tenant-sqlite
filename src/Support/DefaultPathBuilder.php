@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace NexusScholar\LaravelTenantSqlite\Support;
 
 use Illuminate\Contracts\Config\Repository;
-use NexusScholar\LaravelTenantSqlite\Contracts\BuildsTenantDatabasePath;
 use InvalidArgumentException;
+use NexusScholar\LaravelTenantSqlite\Contracts\BuildsTenantDatabasePath;
 
 class DefaultPathBuilder implements BuildsTenantDatabasePath
 {
-    public function __construct(private readonly Repository $config)
-    {
-    }
+    public function __construct(private readonly Repository $config) {}
 
     public function build(string $tenantKey): string
     {
@@ -24,10 +22,9 @@ class DefaultPathBuilder implements BuildsTenantDatabasePath
         $filename = (string) $this->config->get('tenant-database.database_filename', 'tenant.sqlite');
 
         return rtrim($basePath, DIRECTORY_SEPARATOR)
-            . DIRECTORY_SEPARATOR
-            . $tenantKey
-            . DIRECTORY_SEPARATOR
-            . $filename;
+            .DIRECTORY_SEPARATOR
+            .$tenantKey
+            .DIRECTORY_SEPARATOR
+            .$filename;
     }
 }
-

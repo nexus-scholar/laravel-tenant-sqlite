@@ -6,6 +6,14 @@ namespace NexusScholar\LaravelTenantSqlite\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $tenant_type
+ * @property string $tenant_id
+ * @property string $tenant_key
+ * @property string $database_path
+ * @property string $status
+ * @property array<string, mixed>|null $meta
+ */
 class TenantDatabaseRecord extends Model
 {
     protected $table = 'tenant_databases';
@@ -20,4 +28,3 @@ class TenantDatabaseRecord extends Model
         'purged_at' => 'datetime',
     ];
 }
-

@@ -37,4 +37,3 @@ it('prints inspect output from the artisan command', function (): void {
         ->expectsOutputToContain('Schema version:')
         ->expectsOutputToContain('Tables');
 });
-

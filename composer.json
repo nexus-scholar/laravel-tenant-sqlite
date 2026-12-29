@@ -11,9 +11,11 @@
         "illuminate/database": "^12.0|^13.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^v11.1.0",
-        "pestphp/pest": "^v4.6.3",
-        "pestphp/pest-plugin-laravel": "^v4.1.0"
+        "laravel/pint": "^1.24",
+        "phpstan/phpstan": "^2.1",
+        "orchestra/testbench": "^10.15 || ^11.5",
+        "pestphp/pest": "^4.7.8",
+        "pestphp/pest-plugin-laravel": "^4.1"
     },
     "autoload": {
         "psr-4": {
@@ -26,6 +28,8 @@
         }
     },
     "scripts": {
+        "analyse": "phpstan analyse --no-progress",
+        "format:check": "pint --test",
         "test": "pest",
         "test:unit": "pest tests/Feature/ResolverInputTest.php",
         "test:feature": "pest tests/Feature",

@@ -6,6 +6,7 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\ArchivesTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseArchived;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantArchiveFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\ArchiveResult;
@@ -14,9 +15,7 @@ use Throwable;
 
 class TenantDatabaseArchiver implements ArchivesTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function archive(TenantContext $context): ArchiveResult
     {
@@ -32,7 +31,7 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
 
         // Moving only the main file can strand committed WAL pages or a rollback journal.
         foreach (['-wal', '-shm', '-journal'] as $suffix) {
-            if ($this->filesystem->exists($source . $suffix)) {
+            if ($this->filesystem->exists($source.$suffix)) {
                 throw new TenantArchiveFailed('Close all tenant connections and resolve SQLite sidecar files before archiving.');
             }
         }
@@ -66,7 +65,7 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
 
             $result = new ArchiveResult($context, $path, true);
 
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseArchived($result));
+            event(new TenantDatabaseArchived($result));
 
             return $result;
         } catch (TenantArchiveFailed $e) {
@@ -82,10 +81,10 @@ class TenantDatabaseArchiver implements ArchivesTenantDatabase
         $timestamp = now()->format('Ymd_His_u');
 
         return rtrim($root, DIRECTORY_SEPARATOR)
-            . DIRECTORY_SEPARATOR
-            . $tenantKey
-            . DIRECTORY_SEPARATOR
-            . $timestamp
-            . '-tenant.sqlite';
+            .DIRECTORY_SEPARATOR
+            .$tenantKey
+            .DIRECTORY_SEPARATOR
+            .$timestamp
+            .'-tenant.sqlite';
     }
 }

@@ -28,4 +28,3 @@ it('prevents activating a purged tenant database', function (): void {
     expect(fn () => TenantDatabase::activate($user))
         ->toThrow(TenantActivationFailed::class, 'archived or purged');
 });
-

@@ -52,13 +52,13 @@ it('does not report a purge when deleting an archive returns false', function ()
 it('requires a quiescent SQLite file before archive or purge', function (): void {
     $user = TestUser::query()->create(['name' => 'Live WAL']);
     $path = TenantDatabase::provision($user)->path;
-    $writer = new PDO('sqlite:' . $path);
+    $writer = new PDO('sqlite:'.$path);
     $writer->exec('CREATE TABLE committed (id INTEGER PRIMARY KEY)');
     $writer->exec('INSERT INTO committed VALUES (1)');
     Event::fake([TenantDatabaseArchived::class, TenantDatabasePurged::class]);
 
     try {
-        expect(is_file($path . '-wal'))->toBeTrue();
+        expect(is_file($path.'-wal'))->toBeTrue();
         expect(fn () => TenantDatabase::archive($user))->toThrow(TenantArchiveFailed::class, 'sidecar');
         expect(fn () => TenantDatabase::purge($user, true))->toThrow(TenantPurgeFailed::class, 'sidecar');
         expect(is_file($path))->toBeTrue()
@@ -70,7 +70,7 @@ it('requires a quiescent SQLite file before archive or purge', function (): void
     }
 
     $archive = TenantDatabase::archive($user);
-    $restored = new PDO('sqlite:' . $archive->path);
+    $restored = new PDO('sqlite:'.$archive->path);
     expect($restored->query('SELECT id FROM committed')->fetchColumn())->toBe(1);
 });
 
@@ -101,5 +101,3 @@ it('fails purge command with force when the tenant file is already purged', func
         ->assertExitCode(1)
         ->expectsOutputToContain('missing tenant database file');
 });
-
-

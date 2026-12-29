@@ -13,9 +13,7 @@ use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
 
 class UserTenantResolver implements ResolvesTenant
 {
-    public function __construct(private readonly BuildsTenantDatabasePath $pathBuilder)
-    {
-    }
+    public function __construct(private readonly BuildsTenantDatabasePath $pathBuilder) {}
 
     public function resolve(mixed $tenant): TenantContext
     {
@@ -31,8 +29,8 @@ class UserTenantResolver implements ResolvesTenant
             $ownerId = (string) $record->tenant_id;
         }
 
-        $tenantKey = $record?->tenant_key ?? $candidateKey ?? (string) Str::ulid();
-        $path = $record?->database_path ?? $this->pathBuilder->build($tenantKey);
+        $tenantKey = $record->tenant_key ?? $candidateKey ?? (string) Str::ulid();
+        $path = $record->database_path ?? $this->pathBuilder->build($tenantKey);
 
         return new TenantContext(
             tenantKey: $tenantKey,
@@ -88,4 +86,3 @@ class UserTenantResolver implements ResolvesTenant
         throw new \InvalidArgumentException('Unsupported tenant input.');
     }
 }
-

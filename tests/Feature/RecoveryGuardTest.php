@@ -8,8 +8,11 @@ use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseActivated;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseMigrated;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantActivationFailed;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantArchiveFailed;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantBackupFailed;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantMigrationFailed;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantProvisioningFailed;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantPurgeFailed;
 use NexusScholar\LaravelTenantSqlite\Facades\TenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Tests\Fixtures\Models\TestUser;
@@ -63,16 +66,16 @@ it('reuses a provisioned database without emitting a second creation event', fun
 it('refuses a different file at a newly configured storage root', function (): void {
     $user = TestUser::query()->create(['name' => 'Relocated owner']);
     $first = TenantDatabase::provision($user);
-    config(['tenant-database.base_path' => config('tenant-database.base_path') . '-other']);
+    config(['tenant-database.base_path' => config('tenant-database.base_path').'-other']);
     $other = TenantDatabase::path($user);
     File::ensureDirectoryExists(dirname($other));
     File::put($other, '');
 
     expect(fn () => TenantDatabase::migrate($user))->toThrow(TenantActivationFailed::class)
         ->and(fn () => TenantDatabase::provision($user))->toThrow(TenantProvisioningFailed::class)
-        ->and(fn () => TenantDatabase::backup($user))->toThrow(\NexusScholar\LaravelTenantSqlite\Exceptions\TenantBackupFailed::class)
-        ->and(fn () => TenantDatabase::archive($user))->toThrow(\NexusScholar\LaravelTenantSqlite\Exceptions\TenantArchiveFailed::class)
-        ->and(fn () => TenantDatabase::purge($user, true))->toThrow(\NexusScholar\LaravelTenantSqlite\Exceptions\TenantPurgeFailed::class)
+        ->and(fn () => TenantDatabase::backup($user))->toThrow(TenantBackupFailed::class)
+        ->and(fn () => TenantDatabase::archive($user))->toThrow(TenantArchiveFailed::class)
+        ->and(fn () => TenantDatabase::purge($user, true))->toThrow(TenantPurgeFailed::class)
         ->and(File::size($other))->toBe(0)
         ->and(TenantDatabaseRecord::query()->sole()->database_path)->toBe($first->path);
 });

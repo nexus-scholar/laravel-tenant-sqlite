@@ -1,12 +1,15 @@
 <?php
 
+use NexusScholar\LaravelTenantSqlite\Resolvers\UserTenantResolver;
+use NexusScholar\LaravelTenantSqlite\Support\DefaultPathBuilder;
+
 return [
     'connection_name' => 'tenant',
     'base_path' => storage_path('app/tenant-databases'),
     'database_filename' => 'tenant.sqlite',
 
-    'resolver' => NexusScholar\LaravelTenantSqlite\Resolvers\UserTenantResolver::class,
-    'path_builder' => NexusScholar\LaravelTenantSqlite\Support\DefaultPathBuilder::class,
+    'resolver' => UserTenantResolver::class,
+    'path_builder' => DefaultPathBuilder::class,
 
     'tenant_migration_paths' => [
         database_path('migrations/tenant'),
@@ -29,4 +32,3 @@ return [
         'busy_timeout' => 5000,
     ],
 ];
-

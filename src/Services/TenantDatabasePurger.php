@@ -6,6 +6,7 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\PurgesTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabasePurged;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantPurgeFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\PurgeResult;
@@ -14,9 +15,7 @@ use Throwable;
 
 class TenantDatabasePurger implements PurgesTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function purge(TenantContext $context, bool $force = false): PurgeResult
     {
@@ -38,7 +37,7 @@ class TenantDatabasePurger implements PurgesTenantDatabase
         }
 
         foreach (['-wal', '-shm', '-journal'] as $suffix) {
-            if ($this->filesystem->exists($path . $suffix)) {
+            if ($this->filesystem->exists($path.$suffix)) {
                 throw new TenantPurgeFailed('Close all tenant connections and resolve SQLite sidecar files before purging.');
             }
         }
@@ -64,7 +63,7 @@ class TenantDatabasePurger implements PurgesTenantDatabase
 
             $result = new PurgeResult($context, $path, true);
 
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabasePurged($result));
+            event(new TenantDatabasePurged($result));
 
             return $result;
         } catch (TenantPurgeFailed $e) {
