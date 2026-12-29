@@ -87,4 +87,18 @@ foreach (['alpha' => 2, 'beta' => 1] as $owner => $count) {
     });
 }
 echo 'Database worker A/B/A passed'.PHP_EOL;
+$copyKey = 'import-'.bin2hex(random_bytes(5));
+TenantDatabase::run('alpha', fn () => ConsumerNote::create(['name' => 'exported']));
+$artifact = TenantDatabase::export('alpha');
+verifyConsumer(TenantDatabase::verify($artifact->path)->sha256 === $artifact->sha256, 'Verification failed');
+TenantDatabase::import($copyKey, $artifact->path);
+TenantDatabase::run('alpha', fn () => ConsumerNote::query()->delete());
+TenantDatabase::restore('alpha', $artifact->path, true);
+foreach (['alpha', $copyKey] as $key) {
+    TenantDatabase::run($key, function () {
+        verifyConsumer(ConsumerNote::sole()->name === 'exported', 'Recovery lost data');
+        ConsumerNote::query()->delete();
+    });
+}
+echo 'Export, verify, import and restore passed'.PHP_EOL;
 echo 'Consumer smoke passed on Laravel '.$app->version().' / PHP '.PHP_VERSION.PHP_EOL;

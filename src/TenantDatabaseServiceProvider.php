@@ -11,15 +11,21 @@ use NexusScholar\LaravelTenantSqlite\Console\Commands\ArchiveTenantDatabaseComma
 use NexusScholar\LaravelTenantSqlite\Console\Commands\BackupTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\CreateTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\DoctorTenantDatabaseCommand;
+use NexusScholar\LaravelTenantSqlite\Console\Commands\ExportTenantDatabaseCommand;
+use NexusScholar\LaravelTenantSqlite\Console\Commands\ImportTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\InspectTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\InstallTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\MigrateTenantDatabasesCommand;
 use NexusScholar\LaravelTenantSqlite\Console\Commands\PurgeTenantDatabaseCommand;
+use NexusScholar\LaravelTenantSqlite\Console\Commands\RestoreTenantDatabaseCommand;
+use NexusScholar\LaravelTenantSqlite\Console\Commands\StatsTenantDatabaseCommand;
+use NexusScholar\LaravelTenantSqlite\Console\Commands\VerifyTenantDatabaseCommand;
 use NexusScholar\LaravelTenantSqlite\Contracts\ActivatesTenantConnection;
 use NexusScholar\LaravelTenantSqlite\Contracts\ArchivesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\BacksUpTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\BuildsTenantDatabasePath;
 use NexusScholar\LaravelTenantSqlite\Contracts\InspectsTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Contracts\ManagesTenantRecovery;
 use NexusScholar\LaravelTenantSqlite\Contracts\MigratesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\ProvisionsTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\PurgesTenantDatabase;
@@ -62,6 +68,7 @@ class TenantDatabaseServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(TenantDatabaseManager::class, TenantManager::class);
+        $this->app->alias(TenantDatabaseManager::class, ManagesTenantRecovery::class);
         $this->app->alias(TenantDatabaseManager::class, 'tenant-database.manager');
     }
 
@@ -77,6 +84,11 @@ class TenantDatabaseServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->commands([
+            VerifyTenantDatabaseCommand::class,
+            RestoreTenantDatabaseCommand::class,
+            ExportTenantDatabaseCommand::class,
+            ImportTenantDatabaseCommand::class,
+            StatsTenantDatabaseCommand::class,
             ArchiveTenantDatabaseCommand::class,
             BackupTenantDatabaseCommand::class,
             CreateTenantDatabaseCommand::class,

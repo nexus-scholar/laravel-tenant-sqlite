@@ -237,4 +237,4 @@ final class ProjectImportService
 - Facade methods are part of the stable public API.
 - Contracts in `Contracts/` are stable extension points.
 - Internal service classes may change unless explicitly marked public.
-- Result objects may gain fields in minor releases, but existing fields must remain stable.
+- Result objects may gain fields in minor releases, but existing fields must remain stable.[Recovery contract, result types and events](09-workspace-recovery.md#php-api)

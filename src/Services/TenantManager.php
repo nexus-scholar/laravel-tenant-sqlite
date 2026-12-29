@@ -9,14 +9,19 @@ use NexusScholar\LaravelTenantSqlite\Contracts\ArchivesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\BacksUpTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\BuildsTenantDatabasePath;
 use NexusScholar\LaravelTenantSqlite\Contracts\InspectsTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Contracts\ManagesTenantRecovery;
 use NexusScholar\LaravelTenantSqlite\Contracts\MigratesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\ProvisionsTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\PurgesTenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Contracts\ResolvesTenant;
 use NexusScholar\LaravelTenantSqlite\Contracts\TenantDatabaseManager;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseActivated;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseExported;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseImported;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseRestored;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantActivationFailed;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantMigrationFailed;
+use NexusScholar\LaravelTenantSqlite\Exceptions\TenantRecoveryFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\ArchiveResult;
 use NexusScholar\LaravelTenantSqlite\Support\BackupResult;
@@ -24,14 +29,18 @@ use NexusScholar\LaravelTenantSqlite\Support\InspectionResult;
 use NexusScholar\LaravelTenantSqlite\Support\MigrationResult;
 use NexusScholar\LaravelTenantSqlite\Support\ProvisionResult;
 use NexusScholar\LaravelTenantSqlite\Support\PurgeResult;
+use NexusScholar\LaravelTenantSqlite\Support\RecoveryResult;
 use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
+use NexusScholar\LaravelTenantSqlite\Support\VerificationResult;
 use Throwable;
 
-class TenantManager implements TenantDatabaseManager
+class TenantManager implements ManagesTenantRecovery, TenantDatabaseManager
 {
     private ?TenantContext $currentTenant = null;
 
     public function __construct(
+        private readonly TenantArtifacts $artifacts,
+        private readonly TenantRecovery $recovery,
         private readonly ResolvesTenant $resolver,
         private readonly BuildsTenantDatabasePath $pathBuilder,
         private readonly ProvisionsTenantDatabase $provisioner,
@@ -59,7 +68,7 @@ class TenantManager implements TenantDatabaseManager
         try {
             event(new TenantDatabaseActivated($context));
         } catch (Throwable $e) {
-            $this->restore($previous);
+            $this->restoreScope($previous);
             throw new TenantActivationFailed('Tenant activation listener failed.', previous: $e);
         }
 
@@ -103,6 +112,63 @@ class TenantManager implements TenantDatabaseManager
         return $this->backups->backup($this->resolveContext($tenant), $name);
     }
 
+    public function snapshot(mixed $tenant, ?string $name = null): BackupResult
+    {
+        return $this->backup($tenant, $name);
+    }
+
+    public function verifyBackup(string $path): VerificationResult
+    {
+        return $this->verify($path);
+    }
+
+    public function verify(string $path): VerificationResult
+    {
+        return $this->artifacts->verify($path);
+    }
+
+    public function export(mixed $tenant): VerificationResult
+    {
+        $context = $this->recoveryContext($tenant);
+        $this->guardActivation($context);
+        $result = $this->artifacts->export($context);
+        event(new TenantDatabaseExported($result));
+
+        return $result;
+    }
+
+    private function recoveryContext(mixed $tenant): TenantContext
+    {
+        if ((is_int($tenant) || (is_string($tenant) && ctype_digit($tenant)))
+            && TenantDatabaseRecord::query()->where('tenant_id', (string) (int) $tenant)->count() > 1) {
+            throw new TenantRecoveryFailed('Ambiguous owner ID. Use a tenant key.');
+        }
+
+        return $this->resolveContext($tenant);
+    }
+
+    public function restore(mixed $tenant, ?string $path = null, bool $force = false): RecoveryResult
+    {
+        if (! $force || $this->currentTenant !== null) {
+            throw new TenantRecoveryFailed('Restore requires --force and no active tenant scope.');
+        }
+        $result = $this->recovery->apply($this->recoveryContext($tenant), $path, false);
+        event(new TenantDatabaseRestored($result));
+
+        return $result;
+    }
+
+    public function import(mixed $tenant, string $path): RecoveryResult
+    {
+        if ($this->currentTenant !== null) {
+            throw new TenantRecoveryFailed('End the active tenant scope before importing.');
+        }
+        $result = $this->recovery->apply($this->recoveryContext($tenant), $path, true);
+        event(new TenantDatabaseImported($result));
+
+        return $result;
+    }
+
     public function archive(mixed $tenant): ArchiveResult
     {
         $context = $this->resolveContext($tenant);
@@ -142,7 +208,7 @@ class TenantManager implements TenantDatabaseManager
         try {
             return $callback();
         } finally {
-            $this->restore($previous);
+            $this->restoreScope($previous);
         }
     }
 
@@ -162,7 +228,7 @@ class TenantManager implements TenantDatabaseManager
         $this->currentTenant = $context;
     }
 
-    private function restore(?TenantContext $previous): void
+    private function restoreScope(?TenantContext $previous): void
     {
         if ($previous === null) {
             $this->deactivate();

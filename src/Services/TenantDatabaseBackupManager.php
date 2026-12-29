@@ -11,8 +11,6 @@ use NexusScholar\LaravelTenantSqlite\Exceptions\TenantBackupFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\BackupResult;
 use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
-use PDO;
-use Pdo\Sqlite;
 use Throwable;
 use ZipArchive;
 
@@ -46,7 +44,7 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
 
         try {
             $this->filesystem->ensureDirectoryExists($directory);
-            $this->snapshot($source, $snapshot);
+            SqliteSnapshot::create($source, $snapshot);
             if ($compress) {
                 $this->zipBackup($snapshot, $archive, basename($source));
                 if (! $this->filesystem->delete($snapshot)) {
@@ -92,20 +90,6 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
         $root = (string) config('tenant-database.backup.directory', storage_path('app/tenant-backups'));
 
         return rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$tenantKey;
-    }
-
-    private function snapshot(string $source, string $target): void
-    {
-        // Keep the caller's transaction untouched and never create a missing source.
-        $flags = PHP_VERSION_ID >= 80400
-            ? [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]
-            : [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE];
-        $db = new PDO('sqlite:'.$source, options: $flags);
-        $db->prepare('VACUUM INTO ?')->execute([$target]);
-        $copy = new PDO('sqlite:'.$target, options: $flags);
-        if ($copy->query('PRAGMA integrity_check')->fetchAll(PDO::FETCH_COLUMN) !== ['ok']) {
-            throw new TenantBackupFailed('SQLite snapshot failed integrity verification.');
-        }
     }
 
     private function zipBackup(string $source, string $target, string $entry): void

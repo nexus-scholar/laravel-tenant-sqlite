@@ -130,6 +130,10 @@ The backup service uses SQLite 3.27+ `VACUUM INTO` on a separate connection and 
 
 Default output is `storage/app/tenant-backups/{tenant_key}/{timestamp}-{random}-{label}.sqlite` or a ZIP containing the original database filename.
 
+### Recovery commands
+
+Use the [workspace recovery guide](09-workspace-recovery.md) for verification, export, import, rollback and restoring an archived or active tenant.
+
 ### Manual recovery
 
 1. Verify the tenant key and registered path. Extract ZIP backups to a clean staging folder. Check database integrity, schema version and expected records there.

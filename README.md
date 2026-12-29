@@ -84,6 +84,12 @@ Route::middleware(['auth', ActivateTenantDatabase::class])->group(function () {
 
 See [operations and manual recovery](docs/04-console-and-operations.md#backup-strategy).
 
+## Workspace recovery
+
+Use `tenant-database:verify` to check a snapshot, `tenant-database:export` to create a portable ZIP, and `tenant-database:stats` to identify missing files. Restore requires an offline registered destination and explicit confirmation. Import creates a new workspace.
+
+Read [workspace recovery and transfer](docs/09-workspace-recovery.md) before replacing a database.
+
 ## Testing
 
 See [tested PHP and Laravel combinations](docs/08-phase-2-compatibility.md) and [worker and configuration behavior](docs/03-config-and-data-model.md#runtime-configuration-and-worker-behavior).
