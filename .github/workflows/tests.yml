@@ -26,6 +26,12 @@ jobs:
       - run: composer format:check
       - run: composer test
 
+      - name: Check benchmark correctness on small disposable datasets
+        run: |
+          php benchmarks/artisan tenant-database:benchmark --tenants=3 --iterations=5 --output=core-smoke.json
+          php benchmarks/artisan tenant-database:benchmark --suite=scope --iterations=2 --output=scope-smoke.json
+          php benchmarks/contention.php --workers=2 --iterations=20 > writers-smoke.json
+
   compatibility:
     name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
     runs-on: ubuntu-latest

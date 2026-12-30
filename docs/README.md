@@ -31,3 +31,5 @@ Do not build a UI.
 [Workspace recovery and transfer](09-workspace-recovery.md)
 
 [Optional Laravel AI integration](10-laravel-ai.md)
+
+[Performance benchmarks and operational guidance](11-performance.md)
