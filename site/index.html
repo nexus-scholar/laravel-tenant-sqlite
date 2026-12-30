@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laravel Tenant SQLite · Nexus Scholar</title>
+<meta name="description" content="Keep each tenant’s data in its own SQLite file. Explore tenant switching and install the Laravel package.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="./"><img src="mark.svg" width="43" height="43" alt="">Tenant SQLite</a>
+<nav><a href="#demo" data-ar="جرّب">Demo</a><a href="#install" data-ar="التثبيت">Install</a><a href="https://github.com/nexus-scholar/laravel-tenant-sqlite/tree/main/docs" data-ar="الدليل">Docs</a></nav>
+<button id="language" lang="ar">العربية</button>
+</div></header>
+<main>
+<section class="wrap hero">
+<div><div class="label" dir="ltr">NEXUS SCHOLAR &nbsp; / &nbsp; LARAVEL</div>
+<h1><span data-ar="تطبيق واحد.">One Laravel app.</span><br><em data-ar="ملف لكل مستأجر.">One file per tenant.</em></h1>
+<p data-ar="احتفظ بالمستخدمين والصلاحيات في قاعدة البيانات المركزية. واحفظ مشاريع كل فريق في ملف SQLite مستقل.">Keep users and permissions in your central database. Store each team’s projects in a separate SQLite file.</p>
+<div class="actions"><a class="primary" href="#install" data-ar="ابدأ التثبيت">Get started</a><a class="outline" href="https://github.com/nexus-scholar/laravel-tenant-sqlite" data-ar="الكود على GitHub">View on GitHub ↗</a></div>
+</div>
+<div id="demo">
+<div class="row"><strong data-ar="اختر مساحة العمل">Switch workspace</strong><small data-ar="محاكاة">Simulation</small></div>
+<div class="tabs" dir="ltr"><button aria-pressed="true" data-id="0">Atlas</button><button aria-pressed="false" data-id="1">Oasis</button></div>
+<div class="map" dir="ltr">
+<code>Project::all()</code>
+<svg viewBox="0 0 320 48" preserveAspectRatio="none" aria-hidden="true"><path d="M160 0 V12 Q160 24 148 24 H92 Q80 24 80 36 V48"/><path d="M160 0 V12 Q160 24 172 24 H228 Q240 24 240 36 V48"/></svg>
+<div class="files"><code>atlas.sqlite</code><code>oasis.sqlite</code></div>
+</div>
+<div class="result" aria-live="polite"><div class="row"><strong id="team">Atlas</strong><span data-ar="المشاريع">Projects</span></div>
+<ul id="records"><li>Soil survey</li><li>Forest cover</li></ul></div>
+</div>
+</section>
+<section class="band"><div class="wrap features">
+<article><b>01</b><h2 data-ar="حدّد المستأجر">Resolve the tenant</h2><p data-ar="تحقّق من صلاحية المستخدم أولًا، ثم فعّل اتصال مساحة العمل للطلب أو المهمة.">Authorize access in your app, then activate the workspace connection for a request or queued job.</p></article>
+<article><b>02</b><h2 data-ar="استخدم Eloquent">Use Eloquent</h2><p data-ar="أضف UsesTenantConnection إلى نماذج مساحة العمل. تبقى نماذج المستخدمين على الاتصال المركزي.">Add <code>UsesTenantConnection</code> to workspace models. User models stay on the central connection.</p></article>
+<article><b>03</b><h2 data-ar="أدِر كل ملف على حدة">Manage files separately</h2><p data-ar="نفّذ ترحيلات الجداول وافحص قاعدة البيانات وأنشئ نسخًا احتياطية لكل مساحة عمل على حدة.">Run migrations, inspect the database and create backups for individual workspaces.</p></article>
+</div></section>
+<section class="wrap setup" id="install">
+<div><h2 data-ar="التثبيت">Installation</h2><p dir="ltr">PHP 8.3+ · Laravel 12 / 13 · PDO SQLite</p><a href="https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite" data-ar="الإصدارات على Packagist">Releases on Packagist ↗</a></div>
+<div class="terminal"><div class="row"><span>Terminal</span><button id="copy" data-ar="نسخ">Copy</button></div><pre id="commands" dir="ltr">composer require nexus-scholar/laravel-tenant-sqlite
+php artisan tenant-database:install
+php artisan migrate</pre></div>
+</section></main>
+<footer class="wrap row"><a href="https://github.com/nexus-scholar">Nexus Scholar</a><a href="https://github.com/nexus-scholar/laravel-tenant-sqlite/blob/main/LICENSE.md">MIT License ↗</a></footer>
+</body></html>
