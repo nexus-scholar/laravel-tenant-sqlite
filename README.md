@@ -5,7 +5,7 @@
 [![Tests](https://github.com/nexus-scholar/laravel-tenant-sqlite/actions/workflows/tests.yml/badge.svg)](https://github.com/nexus-scholar/laravel-tenant-sqlite/actions/workflows/tests.yml)
 [![PHP Version Require](https://img.shields.io/badge/php-8.3+-blue.svg)](https://php.net)
 
-**[Website](https://tenant.mouadh.info/) · [Documentation](https://tenant.mouadh.info/docs.html) · [الدليل بالعربية](https://tenant.mouadh.info/docs.html?lang=ar) · [v1.1.0 release notes](https://github.com/nexus-scholar/laravel-tenant-sqlite/releases/tag/v1.1.0) · [mouadh.info](https://mouadh.info/)**
+**[Website](https://tenant.mouadh.info/) · [Documentation](https://tenant.mouadh.info/docs.html) · [الدليل بالعربية](https://tenant.mouadh.info/docs.html?lang=ar) · [v1.1.0 release notes](https://github.com/nexus-scholar/laravel-tenant-sqlite/releases/tag/v1.1.0) · [Laravel Go](https://tenant.mouadh.info/go.html) · [mouadh.info](https://mouadh.info/)**
 
 Give each user or workspace its own SQLite file in Laravel 12 or 13. Keep accounts and the tenant registry in your central database. After your app authorizes access, Eloquent models using `UsesTenantConnection` read and write the selected tenant’s file.
 

@@ -38,6 +38,12 @@ labels.forEach(el => el.dataset.en = el.textContent);
 function applyLanguage(ar) {
   const lang = ar ? 'ar' : 'en';
   document.documentElement.lang = lang;
+  document.querySelectorAll('a[data-edition]').forEach(link => {
+    const url = new URL(link.href);
+    if (lang === 'ar') url.searchParams.set('lang', 'ar');
+    else url.searchParams.delete('lang');
+    link.href = url.href;
+  });
   document.documentElement.dir = ar ? 'rtl' : 'ltr';
   toggle.textContent = ar ? 'English' : 'العربية';
   toggle.lang = ar ? 'en' : 'ar';

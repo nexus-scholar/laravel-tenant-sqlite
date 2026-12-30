@@ -7,12 +7,13 @@
 <meta name="description" content="Keep each tenant’s data in its own SQLite file. Explore tenant switching and install the Laravel package.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=2">
-<link rel="stylesheet" href="design.css?v=2">
-<script defer src="site.js?v=2"></script>
+<link rel="stylesheet" href="design.css?v=4">
+<script defer src="site.js?v=4"></script>
 </head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="./"><img src="mark.svg" width="43" height="43" alt="">Tenant SQLite</a>
+<div class="editions" dir="ltr" role="group" aria-label="PHP / Go"><a data-edition href="./" aria-current="page">PHP</a><a data-edition href="go.html">Go</a></div>
 <nav><a href="#demo" data-ar="التجربة">Playground</a><a href="#benchmarks" data-ar="الأداء">Performance</a><a href="#install" data-ar="التثبيت">Install</a><a href="docs.html" data-ar="الدليل">Docs</a></nav>
 <button id="language" lang="ar">العربية</button>
 </div></header>
@@ -87,7 +88,7 @@
 <small data-ar="القيم الأقل أسرع. المئين 99 يوضح زمن القراءات البطيئة.">Lower is faster. p99 shows the slow end of the sample.</small></div>
 </div></section>
 <section class="wrap setup" id="install">
-<div><h2 data-ar="التثبيت">Installation</h2><p dir="ltr">PHP 8.3+ · Laravel 12 / 13 · PDO SQLite</p><a href="https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite" data-ar="الإصدارات على Packagist">Releases on Packagist ↗</a></div>
+<div><h2 data-ar="التثبيت">Installation</h2><p dir="ltr">PHP 8.3+ · Laravel 12 / 13 · PDO SQLite</p><a href="https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite" data-ar="الإصدارات على Packagist">Releases on Packagist ↗</a><br><a data-edition href="go.html#install" data-ar="تستخدم Laravel Go؟ ثبّت tenancy ←">Using Laravel Go? Install tenancy →</a></div>
 <div class="terminal"><div class="row"><span>Terminal</span><button id="copy" data-ar="نسخ">Copy</button></div><pre id="commands" dir="ltr">composer require nexus-scholar/laravel-tenant-sqlite
 php artisan tenant-database:install
 php artisan migrate</pre></div>

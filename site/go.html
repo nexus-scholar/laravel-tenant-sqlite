@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tenancy · SQLite for Laravel Go</title>
+<meta name="description" content="Install tenancy for Laravel Go. Explore isolated SQLite workspaces, bounded connections and transactional writes.">
+<link rel="canonical" href="https://tenant.mouadh.info/go.html">
+<meta property="og:title" content="tenancy · SQLite for Laravel Go">
+<meta property="og:description" content="One SQLite database per tenant. Try the workspace demo and install tenancy for Laravel Go.">
+<meta property="og:url" content="https://tenant.mouadh.info/go.html">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="design.css?v=4">
+<script defer src="site.js?v=4"></script>
+</head>
+<body class="go">
+<header><div class="wrap top">
+<a class="brand" data-edition href="go.html"><img src="mark.svg" width="43" height="43" alt="">Tenant SQLite</a>
+<div class="editions" dir="ltr" role="group" aria-label="PHP / Go"><a data-edition href="./">PHP</a><a data-edition href="go.html" aria-current="page">Go</a></div>
+<nav><a href="#demo" data-ar="التجربة">Playground</a><a href="#usage" data-ar="طريقة الاستخدام">Usage</a><a href="#install" data-ar="التثبيت">Install</a><a data-go-guide href="https://github.com/nexus-scholar/tenancy#readme" data-ar="الدليل">Docs ↗</a></nav>
+<button id="language" lang="ar">العربية</button>
+</div></header>
+<main>
+<section class="wrap hero">
+<div class="intro"><a class="release" href="https://github.com/nexus-scholar/tenancy/releases/tag/v1.0.0"><bdi>v1.0.0</bdi> <span data-ar="الإصدار المستقر من tenancy">tenancy for Laravel Go</span> ↗</a>
+<h1><span data-ar="تطبيق واحد بلغة Go.">One Go app.</span><br><em data-ar="ملف لكل مستأجر.">One file per tenant.</em></h1>
+<p data-ar="احفظ بيانات كل فريق في ملف SQLite مستقل. تدير حزمة tenancy الاتصالات وتنسّق عمليات الكتابة لكل مساحة عمل في Laravel Go.">Give each team its own SQLite database. The tenancy package limits open connections and coordinates writes per workspace in Laravel Go.</p>
+<div class="actions"><a class="primary" href="#install" data-ar="تثبيت الحزمة">Install tenancy ↓</a><a class="outline" href="#demo" data-ar="جرّب التبديل">Try the demo ↓</a></div>
+</div>
+<figure class="scene"><img src="workspaces.svg" alt="Laravel routes queries to Atlas and Oasis in separate SQLite files" width="640" height="484"></figure>
+</section>
+<div class="compat"><div class="wrap"><span dir="ltr">Go 1.27.5+</span><span dir="ltr">Laravel Go v0.7.0</span><span data-ar="دون الحاجة إلى مترجم C">No C compiler required</span><a href="https://github.com/nexus-scholar/tenancy">GitHub ↗</a></div></div>
+<section class="wrap lab" id="demo">
+<div class="labIntro">
+<div class="label" data-ar="مختبر تفاعلي">Interactive playground</div>
+<h2 data-ar="استعلام واحد، نتائج مختلفة.">Same query.<br>Different records.</h2>
+<p data-ar="أضف مشروعًا إلى أطلس، ثم انتقل إلى الواحة. ارجع إلى أطلس وستجد مشروعك هناك. تُحفظ التغييرات في ذاكرة هذه الصفحة فقط.">Add a project to Atlas, then switch to Oasis. Switch back to find your project right where you left it. Changes live only in this browser tab until you reload.</p>
+<div class="snippet" dir="ltr"><header>projects.go</header><pre>err := manager.<span>Read</span>(ctx, <i id="scopeName">"atlas"</i>,
+    func(c context.Context) error {
+        rows, err := db.Select[Project](
+            c, "SELECT * FROM projects",
+        )
+        projects = rows
+        return err
+    },
+)</pre></div>
+<a class="more" href="https://github.com/nexus-scholar/tenancy/blob/v1.0.0/examples/workspace/main.go" data-ar="اطّلع على المثال الكامل ←">See the complete Go example ↗</a>
+</div>
+<div class="sim">
+<div class="row"><strong data-ar="اختر مساحة العمل">Switch workspace</strong><small data-ar="محاكاة">Simulation</small></div>
+<div class="tabs" dir="ltr">
+<button aria-pressed="true" data-id="0">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 13 5l6 12 4-7 8 16Z M8 15l5 2 4-4 M14 26l5-9"/></svg>
+<span><small data-ar="مستأجر">Tenant</small><strong>Atlas</strong></span>
+</button>
+<button aria-pressed="false" data-id="1">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 24q6-7 4-15M16 9Q10 0 4 8q7-2 12 1Q6 7 4 17q6-6 12-8Q16 0 26 3q-7 2-10 6 10-5 14 5-7-4-14-5 7 2 6 10l-6-10M3 25q3-3 7 0t7 0 7 0 5 0M6 29h19"/></svg>
+<span><small data-ar="مستأجر">Tenant</small><strong>Oasis</strong></span>
+</button>
+</div>
+<div class="map" dir="ltr">
+<code>db.Select[Project](c, query)</code>
+<svg viewBox="0 0 320 48" preserveAspectRatio="none" aria-hidden="true"><path d="M160 0 V12 Q160 24 148 24 H92 Q80 24 80 36 V48"/><path d="M160 0 V12 Q160 24 172 24 H228 Q240 24 240 36 V48"/></svg>
+<div class="files"><code>atlas.sqlite</code><code>oasis.sqlite</code></div>
+</div>
+<div class="result" aria-live="polite"><div class="row"><strong id="team">Atlas</strong><span data-ar="المشاريع">Projects</span></div>
+<ul id="records"><li>Soil survey</li><li>Forest cover</li></ul></div>
+<form id="addProject"><input id="name" maxlength="42" required aria-label="Project name" placeholder="Project name" dir="auto"><button data-ar="إضافة">+ Add</button></form>
+<button class="reset" type="button" id="reset" data-ar="إعادة ضبط التجربة">Reset demo</button>
+</div>
+</section>
+<section class="band" id="usage"><div class="wrap"><div class="label" data-ar="داخل التطبيق">In your application</div><h2 data-ar="من الطلب إلى ملف SQLite">From request to SQLite</h2></div>
+<div class="wrap features">
+<article><b>01</b><h2 data-ar="تحقّق من الصلاحيات">Authorize access</h2><p data-ar="يتحقق تطبيقك من صلاحية المستخدم. مرّر معرّف مساحة العمل الموثوق إلى وسيط HTTP أو المهمة في طابور الانتظار.">Your app checks membership. Pass the authorized workspace ID to HTTP middleware or a queued job.</p></article>
+<article><b>02</b><h2 data-ar="شارك مديرًا واحدًا">Share one manager</h2><p data-ar="استخدم مديرًا واحدًا داخل عملية واحدة لكل مجلد محلي. يحدّد MaxTenants عدد مساحات العمل المفتوحة ويُخلي الاتصالات الخاملة عند الحاجة.">Use one manager in a single process per local directory. MaxTenants limits resident workspaces. Idle connections are evicted as needed.</p></article>
+<article><b>03</b><h2 data-ar="نسّق عمليات الكتابة">Coordinate writes</h2><p data-ar="استخدم Read للاستعلامات وTransaction للتغييرات المترابطة. مرّر سياق الدالة إلى كل استعلام ليعمل على الملف الصحيح.">Use Read for queries and Transaction for related changes. Pass the callback context to every query so it uses the right database.</p></article>
+</div></section>
+<section class="wrap setup" id="install">
+<div><h2 data-ar="تثبيت حزمة Go">Install for Go</h2><p data-ar="نفّذ الأمر داخل وحدة Go ثم استورد حزمة tenancy.">Run this in your Go module, then import tenancy.</p><a data-go-guide href="https://github.com/nexus-scholar/tenancy#readme" data-ar="دليل البدء ←">Quickstart ↗</a> · <a href="https://github.com/nexus-scholar/tenancy/releases/tag/v1.0.0" data-ar="تنزيل أداة الإدارة ←">Download tenantctl ↗</a></div>
+<div class="terminal"><div class="row"><span>Terminal</span><button id="copy" data-ar="نسخ">Copy</button></div><pre id="commands" dir="ltr">go get github.com/nexus-scholar/tenancy@v1.0.0</pre></div>
+</section></main>
+<footer class="wrap row"><a href="https://github.com/nexus-scholar/tenancy">GitHub ↗</a><a href="https://github.com/nexus-scholar/tenancy/blob/v1.0.0/PHP_COMPARISON.md" data-ar="نقل البيانات بين PHP وGo">PHP ↔ Go workspace transfer</a><a href="https://mouadh.info/" dir="ltr">mouadh.info ↗</a></footer>
+</body></html>

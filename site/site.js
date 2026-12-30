@@ -11,8 +11,18 @@ let active = 0;
 let lang = new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en';
 function render() {
   document.documentElement.lang = lang;
+  document.querySelectorAll('a[data-edition]').forEach(link => {
+    const url = new URL(link.href);
+    if (lang === 'ar') url.searchParams.set('lang', 'ar');
+    else url.searchParams.delete('lang');
+    link.href = url.href;
+  });
   document.querySelectorAll('a[href^="docs.html"]').forEach(link => {
     link.href = 'docs.html?lang=' + lang + link.hash;
+  });
+  document.querySelectorAll('[data-go-guide]').forEach(link => {
+    link.href = 'https://github.com/nexus-scholar/tenancy/' +
+      (lang === 'ar' ? 'blob/v1.0.0/README.ar.md' : '#readme');
   });
   get('name').placeholder = lang === 'ar' ? 'اسم المشروع' : 'Project name';
   get('name').setAttribute('aria-label', get('name').placeholder);
@@ -25,7 +35,8 @@ function render() {
   get('language').lang = lang === 'ar' ? 'en' : 'ar';
   get('language').textContent = lang === 'ar' ? 'English' : 'العربية';
   tabs.forEach((el,i) => el.setAttribute('aria-pressed', String(i === active)));
-  get('scopeName').textContent = active ? "'oasis'" : "'atlas'";
+  const quote = document.body.classList.contains('go') ? '"' : "'";
+  get('scopeName').textContent = quote + (active ? 'oasis' : 'atlas') + quote;
   document.querySelector('.sim').classList.toggle('second', active === 1);
   get('team').textContent = tabs[active].querySelector('strong').textContent;
   get('records').replaceChildren(...projects[lang][active].concat(added[active]).map(name => {

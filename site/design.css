@@ -117,3 +117,30 @@ aside a[aria-current]{background:var(--mint);border-color:var(--green);color:var
   .book{padding-top:25px}
   footer{font-size:14px}
 }
+
+/* Package selection stays separate from the interface language. */
+.editions{display:flex;align-items:center;gap:3px;border:1px solid var(--line);padding:3px;border-radius:12px;background:#f1f6ee}
+.editions a{font:700 14px/1.4 "Segoe UI",sans-serif;padding:6px 14px;border-radius:9px}
+.editions [aria-current]{background:var(--deep);color:white}
+.editions a:hover:not([aria-current]){background:#d4ecdf}
+.top{gap:16px}
+.top nav{margin-inline-start:auto;margin-inline-end:12px}
+.go .snippet pre{font-size:clamp(13px,1.12vw,16px);overflow:auto}
+.go .labIntro,.go .terminal,.go .setup>*{min-width:0}
+.go .terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.go .features a{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:960px){
+ .top{flex-wrap:wrap;gap:10px}
+ .top nav{order:3;width:100%;margin:4px 0 0;justify-content:space-between}
+ .editions{margin-inline-end:auto}
+ [dir=rtl] .editions{margin:0 0 0 auto}
+ .top #language{margin-inline-start:auto}
+}
+@media(max-width:540px){
+ .top{gap:5px}
+ .brand{gap:5px;font-size:16px}
+ .brand img{width:29px;height:29px}
+ .editions a{font-size:13px;padding:5px 9px}
+ .top #language{font-size:14px;padding:5px 9px}
+}
+@media(max-width:375px){.brand img{display:none}.top nav a{font-size:12px}}
