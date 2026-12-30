@@ -3,30 +3,30 @@
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/nexus-scholar/laravel-tenant-sqlite.svg?style=flat-square)](https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite)
 [![Total Downloads](https://img.shields.io/packagist/dt/nexus-scholar/laravel-tenant-sqlite.svg?style=flat-square)](https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite)
 [![Tests](https://github.com/nexus-scholar/laravel-tenant-sqlite/actions/workflows/tests.yml/badge.svg)](https://github.com/nexus-scholar/laravel-tenant-sqlite/actions/workflows/tests.yml)
-[![PHP Version Require](http://img.shields.io/badge/php-8.3+-blue.svg)](https://php.net)
+[![PHP Version Require](https://img.shields.io/badge/php-8.3+-blue.svg)](https://php.net)
 
-Manage one SQLite database per user or workspace. Laravel keeps the tenant registry in the central database. Your application authorizes each request and selects the tenant. Models using `UsesTenantConnection` query the active tenant file.
+**[Website](https://tenant.mouadh.info/) · [Documentation](https://tenant.mouadh.info/docs.html) · [الدليل بالعربية](https://tenant.mouadh.info/docs.html?lang=ar) · [v1.1.0 release notes](https://github.com/nexus-scholar/laravel-tenant-sqlite/releases/tag/v1.1.0)**
 
----
+Give each user or workspace its own SQLite file in Laravel 12 or 13. Keep accounts and the tenant registry in your central database. After your app authorizes access, Eloquent models using `UsesTenantConnection` read and write the selected tenant’s file.
 
-## Features
+[Try the interactive demo](https://tenant.mouadh.info/#demo) to see how switching workspaces changes the results of the same Eloquent query.
 
-- **Separate files:** Keep tenant tables in independent SQLite databases.
-- **Live snapshots:** Back up committed data with SQLite `VACUUM INTO` and optional ZIP compression.
-- 🚀 **Dynamic Connections:** Seamlessly connects Eloquent models to the correct file at runtime.
-- 🛠️ **Full Lifecycle Management:** Commands to create, migrate, inspect, backup, archive, and purge tenant databases.
-- 🌐 **HTTP & Queue Support:** Includes middleware to automatically resolve tenants for web requests and background jobs.
-- **Pest tests:** Covers tenant switching, migration guards and snapshot restoration.
+## What’s new in v1.1.0
+
+- **Live backups** use SQLite `VACUUM INTO` to include committed changes still in the write-ahead log.
+- **Workspace recovery** lets you verify an export, restore an offline tenant or import an independent copy.
+- **Tenant switching** restores the previous connection after nested callbacks and clears tenant state between queue jobs.
+- **Optional Laravel AI examples** show how to keep conversation history in the workspace database.
+
+Upgrading from v1.0.0? [Follow the upgrade guide](https://tenant.mouadh.info/docs.html#upgrade) and [review the recovery steps](https://tenant.mouadh.info/docs.html#recovery) before replacing a database.
 
 ## Documentation
 
-For a comprehensive guide on getting started, setting up models, and writing migrations, please read our beginner's guide:
-
-📖 **[Read the Beginner's Guide](docs/07-beginners-guide.md)**
-
-For architectural details, consult the [docs directory](docs/README.md).
+Start with the [illustrated developer guide](https://tenant.mouadh.info/docs.html). It walks through creating tenant tables, binding Eloquent models and switching between workspaces. For implementation details, see the [architecture and API reference](docs/README.md).
 
 ## Quick Start
+
+Requires PHP 8.3+, Laravel 12 or 13 and PDO SQLite. Snapshots require SQLite 3.27+. Install `ext-zip` for compressed backups and portable workspace exports.
 
 ### Installation
 
@@ -56,7 +56,7 @@ class Project extends Model
 ```php
 use NexusScholar\LaravelTenantSqlite\Facades\TenantDatabase;
 
-$user = User::find(1);
+$user = \App\Models\User::findOrFail(1);
 TenantDatabase::provision($user);
 TenantDatabase::migrate($user);
 ```

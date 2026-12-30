@@ -1,6 +1,13 @@
 {
     "name": "nexus-scholar/laravel-tenant-sqlite",
-    "description": "Laravel package for isolated per-tenant SQLite databases",
+    "description": "One SQLite database per tenant for Laravel 12 and 13, with scoped Eloquent connections, WAL-aware backups and portable workspace recovery.",
+    "homepage": "https://tenant.mouadh.info/",
+    "keywords": ["laravel", "sqlite", "multi-tenancy", "tenancy", "eloquent", "backup"],
+    "support": {
+        "docs": "https://tenant.mouadh.info/docs.html",
+        "issues": "https://github.com/nexus-scholar/laravel-tenant-sqlite/issues",
+        "source": "https://github.com/nexus-scholar/laravel-tenant-sqlite"
+    },
     "type": "library",
     "license": "MIT",
     "require": {
