@@ -60,3 +60,6 @@ jobs:
       - name: Test a fresh application without Testbench
         if: matrix.php == '8.5'
         run: php tests/Consumer/smoke.php ${{ matrix.laravel }}
+      - name: Test optional Laravel AI conversation storage and portability
+        if: matrix.php == '8.5'
+        run: php tests/Consumer/smoke.php ${{ matrix.laravel }} --ai

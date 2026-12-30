@@ -90,6 +90,10 @@ Use `tenant-database:verify` to check a snapshot, `tenant-database:export` to cr
 
 Read [workspace recovery and transfer](docs/09-workspace-recovery.md) before replacing a database.
 
+## Optional Laravel AI integration
+
+The [research assistant example](examples/ai/ResearchAssistant.php) stores conversation history in each workspace database. The SDK is installed only in the consuming application. See the [setup and portability guide](docs/10-laravel-ai.md) or run `php tests/Consumer/smoke.php 13 --ai` with SDK fakes.
+
 ## Testing
 
 See [tested PHP and Laravel combinations](docs/08-phase-2-compatibility.md) and [worker and configuration behavior](docs/03-config-and-data-model.md#runtime-configuration-and-worker-behavior).

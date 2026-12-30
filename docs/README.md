@@ -29,3 +29,5 @@ Do not build a UI.
 - Keep tenant migrations separate from the app's main migrations.
 
 [Workspace recovery and transfer](09-workspace-recovery.md)
+
+[Optional Laravel AI integration](10-laravel-ai.md)
