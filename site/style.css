@@ -63,3 +63,23 @@ nav{order:3;width:100%;justify-content:center}
 .brand{font-size:18px}
 #language{padding:6px 10px}
 }
+.guide{max-width:820px;padding:56px 0}
+.guide p{max-width:72ch;font-size:18px}
+.guide h2{margin-top:48px;scroll-margin-top:20px}
+.guide pre{direction:ltr;text-align:left;color:var(--paper);background:var(--ink);border-radius:15px;padding:20px;font-size:15px;line-height:1.65}
+.guide .actions a{color:var(--green);text-decoration:underline}
+.walk{background:var(--mint);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,3vw,26px);margin:20px 0}
+.stops,.controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.stops{position:relative;isolation:isolate}
+.stops:before{position:absolute;content:"";height:3px;background:var(--green);width:100%;z-index:-1}
+.stops span{flex:1;min-width:0;background:white;border:1px solid var(--ink);border-radius:10px;text-align:center;padding:12px 4px;font:bold clamp(11px,2vw,15px) monospace;overflow-wrap:anywhere}
+.stops .lit,.controls button:nth-child(2){background:var(--sun);box-shadow:0 3px var(--ink)}
+.walk output{display:block;text-align:center;font:bold 15px monospace;padding:24px 0 4px;overflow-wrap:anywhere}
+.walk p{min-height:4.8em}
+.controls button{padding:7px 12px}
+@media(prefers-reduced-motion:no-preference){
+.stops .lit,.result li{animation:arrive .42s ease-out}
+@keyframes arrive{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
+#demo:not(.second) path:first-child,.second path:last-child{stroke-dasharray:180;animation:connect .5s ease-out}
+@keyframes connect{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+}

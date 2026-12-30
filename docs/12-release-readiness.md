@@ -9,7 +9,7 @@ Open one PR from `feat/release-pages` to `main` covering the stacked phases. At 
 Local validation passed 64 tests with 350 assertions. Composer reported no known advisories in locked production dependencies. GitHub Actions results for this candidate are still outstanding.
 
 - [ ] Require the locked quality job and all PHP / Laravel compatibility jobs, including fresh consumers and optional AI tests, to pass on the proposed merge.
-- [ ] Rehearse an upgrade from the published v1.0.0 on a disposable app with an existing registry, published configuration and tenant files. Verify migration, nested scopes, WAL snapshot and offline recovery against known rows.
+- [x] Rehearse an upgrade from the published v1.0.0 on a disposable app with an existing registry, published configuration and tenant files. Verify migration, nested scopes, WAL snapshot and offline recovery against known rows.
 - [ ] Review custom service bindings and documented behavior changes before tagging.
 
 ## Version and release notes
@@ -25,6 +25,10 @@ Local validation passed 64 tests with 350 assertions. Composer reported no known
 1. After approval and passing checks, merge once. Verify main CI and identify the exact tested commit.
 2. Create a new v1.1.0 tag and GitHub release at that commit. Preserve v1.0.0. Check the existing Packagist integration and confirm the new version resolves to the same commit.
 3. In a fresh application install `composer require nexus-scholar/laravel-tenant-sqlite:1.1.0` from Packagist without a path repository. Verify command discovery, provisioning, migration and backup. If a regression appears, pin the last working version and issue a corrective release. Rehearse data recovery before any schema downgrade.
-4. For the website, choose GitHub Actions in Settings → Pages. Manually run **Publish package site** on main. The workflow uploads only `site/`. Check the deployment URL, Arabic layout, workspace switcher, installation commands and external links. No custom DNS is assumed. To roll back, revert the site changes and redeploy from main.
+4. For the website, choose GitHub Actions in Settings → Pages. Manually run **Publish package site** on main. The workflow uploads only `site/`. Check the deployment URL, Arabic layout, workspace switcher, installation commands and external links. The requested custom domain is tenant.mouadh.info. To roll back, revert the site changes and redeploy from main.
 
 [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+## Upgrade rehearsal result
+
+A clean Laravel 13.50.0 application installed v1.0.0 from Packagist and created alpha and beta with distinct notes. Composer updated only this package to the local release candidate. The original published configuration hash, both registry rows and tenant data matched. A migration rerun, nested connections, a WAL snapshot with a new committed row, export verification and offline restore all passed. The documentation example printed Atlas, Oasis and Atlas in sequence.

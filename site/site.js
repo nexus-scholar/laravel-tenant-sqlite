@@ -10,6 +10,7 @@ let active = 0;
 let lang = new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en';
 function render() {
   document.documentElement.lang = lang;
+  document.querySelector('nav a:last-child').href = 'docs.html?lang=' + lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   labels.forEach(el => el.innerHTML = el.dataset[lang]);
   get('language').lang = lang === 'ar' ? 'en' : 'ar';
