@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentation · Laravel Tenant SQLite</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="docs.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="design.css?v=2">
+<script defer src="docs.js?v=2"></script>
 <script defer src="walkthrough.js"></script>
 </head>
 <body>
@@ -15,11 +16,21 @@
 <nav><a href="./" data-ar="الرئيسية">Home</a><a href="#start" data-ar="التثبيت">Install</a><a href="#recovery" data-ar="الاستعادة">Recovery</a></nav>
 <button id="language" lang="ar">العربية</button>
 </div></header>
-<main class="wrap guide">
+<div class="wrap book">
+<aside><div class="label" data-ar="في هذا الدليل">On this page</div>
+<a href="#start" data-ar="التثبيت">Install</a>
+<a href="#tables" data-ar="الجداول والنماذج">Tables &amp; models</a>
+<a href="#scope" data-ar="تبديل المستأجرين">Tenant switching</a>
+<a href="#recovery" data-ar="النسخ والاستعادة">Backup &amp; restore</a>
+<a href="#upgrade" data-ar="الترقية من 1.0">Upgrade from 1.0</a>
+<a href="#ai" data-ar="ذاكرة المحادثة">Laravel AI</a>
+<a href="#experiments" data-ar="تجارب مستقبلية">Experiments</a>
+</aside>
+<main class="guide">
 <div class="label" dir="ltr">LARAVEL TENANT SQLITE &nbsp; / &nbsp; 1.1</div>
 <h1 data-ar="دليل المطوّر">Developer guide</h1>
 <p data-ar="تحتفظ قاعدة البيانات المركزية بالحسابات وسجل المستأجرين. لكل مستأجر ملف مستقل لجداول التطبيق. تحقّق من صلاحيات المستخدم قبل اختيار المستأجر.">Keep accounts and the tenant registry on your central connection. Each tenant gets a separate application database. Authorize access before selecting a tenant.</p>
-<div class="actions"><a href="#tables" data-ar="الجداول">Tables</a><a href="#scope" data-ar="الاتصال">Connections</a><a href="#upgrade" data-ar="الترقية">Upgrade</a><a href="#ai" data-ar="الذكاء الاصطناعي">Laravel AI</a></div>
+<a class="more" id="try" href="index.html#demo" data-ar="جرّب مساحة العمل التفاعلية ←">Try the interactive playground →</a>
 <h2 id="start" data-ar="١. تثبيت الحزمة">1. Install the package</h2>
 <p data-ar="تحتاج إلى PHP 8.3 أو أحدث وLaravel 12 أو 13 وإضافة PDO SQLite. نفّذ الأوامر من مجلّد التطبيق.">Use PHP 8.3 or later, Laravel 12 or 13 and PDO SQLite. Run these commands from the application root.</p>
 <pre>composer require nexus-scholar/laravel-tenant-sqlite:^1.1
@@ -106,8 +117,8 @@ php artisan config:cache
 php artisan tenant-database:stats</pre>
 <h2 id="ai" data-ar="٦. ذاكرة المحادثة الاختيارية">6. Optional Laravel AI memory</h2>
 <p data-ar="ثبّت Laravel AI في التطبيق فقط. ضع ترحيلات المحادثات في قاعدة المستأجر إذا أردت نقلها مع مساحة العمل. اختبر العزل بين حسابين باستخدام الاستجابات الوهمية.">Install Laravel AI separately in the application. For portable tenant history, migrate conversation tables into the tenant database and use a conversation store bound to that connection. Test two workspaces with SDK fakes before enabling real prompts.</p>
-<h2 data-ar="تجارب مستقبلية">Future experiments</h2>
+<h2 id="experiments" data-ar="تجارب مستقبلية">Future experiments</h2>
 <p data-ar="ندرس مكتبات مستقلة لإدارة المستأجرين بلُغتَي Go وRust واختبار توافقها مع ملفات SQLite المصدّرة من Laravel. لا يوفّر هذا الإصدار دعمًا لهاتين اللغتين.">We’re considering standalone Go and Rust tenant libraries and experiments with SQLite files exported from Laravel. Compatibility is unverified. This release supports Laravel only.</p>
-</main>
+</main></div>
 <footer class="wrap row"><a href="./" data-ar="الرئيسية">Home</a><a href="#start" data-ar="العودة للأعلى">Back to installation ↑</a><a href="https://mouadh.info/" dir="ltr">mouadh.info ↗</a></footer>
 </body></html>

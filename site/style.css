@@ -21,7 +21,7 @@ p{color:#415e59;margin:12px 0;max-width:48ch}
 .actions{margin-top:30px;gap:12px;flex-wrap:wrap}
 .primary,.outline{padding:12px 21px}
 .primary{background:var(--green);color:white;box-shadow:0 3px var(--ink)}
-#demo{border:2px solid var(--ink);border-radius:24px;background:white;padding:25px;box-shadow:6px 7px var(--ink)}
+.sim{border:2px solid var(--ink);border-radius:24px;background:white;padding:25px;box-shadow:6px 7px var(--ink)}
 small{color:var(--green);font-weight:700}
 .tabs{gap:8px;margin:16px 0}
 .tabs button{flex:1;border-color:var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px;text-align:start;line-height:1.3}
@@ -35,8 +35,8 @@ footer.row{gap:12px}
 .map>code{background:var(--ink);color:white}
 svg{display:block;width:100%;height:48px;fill:none;stroke:#adc7bb;stroke-width:2;stroke-dasharray:4}
 .files{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
-#demo:not(.second) .map path:first-child,.second .map path:last-child{stroke:var(--green);stroke-width:3;stroke-dasharray:none}
-#demo:not(.second) .files :first-child,.second .files :last-child{border-color:var(--green);box-shadow:0 2px var(--green)}
+.sim:not(.second) .map path:first-child,.second .map path:last-child{stroke:var(--green);stroke-width:3;stroke-dasharray:none}
+.sim:not(.second) .files :first-child,.second .files :last-child{border-color:var(--green);box-shadow:0 2px var(--green)}
 .result{margin-top:18px}
 ul{margin:5px 0 0;list-style:none;padding:0}
 li{border-top:1px solid var(--line);padding:5px 0}
@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--line)}
 h1{font-size:clamp(32px,9vw,52px)}
 .top{flex-wrap:wrap;gap:12px}
 nav{order:3;width:100%;justify-content:center}
-#demo{padding:16px}
+.sim{padding:16px}
 .map code{font-size:12px;padding:6px}
 .actions a{padding:10px 13px;font-size:15px}
 .brand{font-size:18px}
@@ -84,6 +84,6 @@ nav{order:3;width:100%;justify-content:center}
 @media(prefers-reduced-motion:no-preference){
 .stops .lit,.result li{animation:arrive .42s ease-out}
 @keyframes arrive{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
-#demo:not(.second) .map path:first-child,.second .map path:last-child{stroke-dasharray:180;animation:connect .5s ease-out}
+.sim:not(.second) .map path:first-child,.second .map path:last-child{stroke-dasharray:180;animation:connect .5s ease-out}
 @keyframes connect{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
 }

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 484" fill="none">
+<title>One Laravel app routes queries to Atlas and Oasis</title>
+<defs>
+ <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#438576" opacity=".29"/></pattern>
+ <linearGradient id="water" x2=".8" y2="1"><stop stop-color="#9bf0d7"/><stop offset="1" stop-color="#2ba495"/></linearGradient>
+ <g id="disk" stroke="#113e38" stroke-width="3" stroke-linejoin="round">
+  <path fill="#164c44" d="M-132 13 0 78 132 13V37Q132 42 123 47L9 104Q0 109-9 104L-123 47Q-132 42-132 37Z"/>
+  <path fill="#258571" d="M-132 11 0 76V95L-124 34Q-132 30-132 24Z"/>
+  <path fill="#fff7da" d="M-132 -6 0 59 132-6V13Q132 18 124 22L9 80Q0 85-9 80L-124 22Q-132 18-132 13Z"/>
+  <path fill="#fbd16c" d="M0 59 132-6V13Q132 18 124 22L9 80Q5 82 0 82Z"/>
+  <path fill="currentColor" d="M-124-15-10-72Q0-77 10-72L124-15Q140-7 124 1L10 58Q0 63-10 58L-124 1Q-140-7-124-15Z"/>
+  <path stroke="#ffe4a0" stroke-linecap="round" stroke-width="5" d="M84 51l2-1m10-5 2-1m10-5 2-1"/>
+ </g>
+ <g id="pine" stroke="#113e38" stroke-width="2.5" stroke-linejoin="round"><path d="M0 4V-8"/><path fill="#148672" d="M-12-7-5-20H-9L0-41 9-20H5L12-7Q0-1-12-7Z"/></g>
+ <g id="palm" stroke="#113e38" stroke-width="2.5" stroke-linejoin="round"><path fill="#d79b53" d="M-4 0Q4-30-6-62H-2Q11-32 5 1Z"/><path fill="#15997b" d="M-4-60Q-29-87-46-58Q-28-65-4-60Q-41-62-35-29Q-24-50-4-60Q-11-34 3-30L-3-57Q14-52 27-33Q32-59-3-60Q12-71 37-65Q16-87-4-60Q-2-84-22-89Z"/></g>
+ <g id="star" fill="#ffd264" stroke="#123e37" stroke-width="2"><path d="M0-12Q2-2 11 0Q2 2 0 12Q-2 2-11 0Q-2-2 0-12Z"/></g>
+</defs>
+<rect x="12" y="16" width="616" height="438" rx="140" fill="url(#dots)"/>
+<g stroke-linejoin="round" stroke-linecap="round" stroke="#113e38" stroke-width="3">
+ <path fill="#fce39d" d="M41 155Q42 141 58 142Q70 109 100 132Q114 131 119 146L131 155Z"/>
+ <path fill="#fffef5" d="M463 94Q469 82 482 82Q496 48 526 73Q550 66 559 94Z"/>
+ <circle cx="543" cy="170" r="28" fill="#ffce60"/>
+ <path d="M543 129v-8m0 98v-8m-41-41h-8m98 0h-8m-71-30-6-6m72 72-6-6m-60 0-6 6m72-72-6 6"/>
+ <use xlink:href="#star" x="146" y="80"/><use xlink:href="#star" x="453" y="43"/><use xlink:href="#star" x="343" y="323"/>
+ <g stroke-width="6"><path d="M320 126V168L162 247V280M320 168 478 247V280"/><path class="flow" stroke="#8aecd2" stroke-dasharray="3 18" stroke-width="3" d="M320 126V168L162 247V280M320 168 478 247V280"/></g>
+ <circle cx="320" cy="168" r="8" fill="#ffce60"/>
+ <g transform="translate(320 88) scale(.82)"><use xlink:href="#disk" color="#123e37"/><path d="M-92-7 0-53 92-7 0 39Z" stroke="#78e0bf" stroke-width="1.5"/><text fill="#fff8e4" stroke="none" font-family="monospace" font-weight="bold" font-size="26" text-anchor="middle" y="0">Laravel</text></g>
+ <g transform="translate(162 314)">
+  <use xlink:href="#disk" color="#a3e2bd"/>
+  <path d="M-111-10-56-85-29-51 2-119 56-29 79-50 112-6 18 30Z" fill="#389886"/>
+  <path d="M-78 5 2-119 78 4 15 33Z" fill="#70c7af"/>
+  <path d="M2-119 15 33 78 4Z" fill="#1e776b"/>
+  <path d="M-34-63 2-119 38-60 16-70 4-54-9-78Z" fill="#fff9e8"/>
+  <path d="M-74-61-56-85-36-60-53-67-59-58Z" fill="#fff9e8"/>
+  <path d="M-45 9Q-24-4-4 5T48 8L14 33Z" fill="url(#water)" stroke-width="2"/>
+  <use xlink:href="#pine" x="-64" y="7"/><use xlink:href="#pine" x="63" y="0"/><use xlink:href="#pine" x="44" y="15"/>
+ </g>
+ <g transform="translate(478 314)">
+  <use xlink:href="#disk" color="#ffdb81"/>
+  <path d="M-103-15Q-55-88-15-59T36-39Q70-42 107-8L31 14Z" fill="#e6a04e"/>
+  <path d="M-103-16Q-35-22 10-54T107-8Q53-20-15 14Z" fill="#ffedab"/>
+  <path d="M-80 0Q-47-14-20-8C27 1 19-24 68-9S64 20 20 25-10 43-58 22Q-92 10-80 0Z" fill="url(#water)"/>
+  <path stroke="#e1fff5" d="M-37 9l14 5m34-3 18-2M-2 23l9-2"/>
+  <use xlink:href="#palm" x="45" y="0"/><use xlink:href="#palm" transform="translate(-61 -6) scale(-.69 .69)"/>
+ </g>
+</g>
+<g font-family="monospace" font-size="17" font-weight="bold" fill="#113e38" text-anchor="middle"><text x="162" y="454">atlas.sqlite</text><text x="478" y="454">oasis.sqlite</text></g>
+<style>@media(prefers-reduced-motion:no-preference){.flow{animation:route 2s linear infinite}@keyframes route{to{stroke-dashoffset:-84}}}</style>
+</svg>

@@ -6,23 +6,37 @@
 <title>Laravel Tenant SQLite · Nexus Scholar</title>
 <meta name="description" content="Keep each tenant’s data in its own SQLite file. Explore tenant switching and install the Laravel package.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="site.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="design.css?v=2">
+<script defer src="site.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="./"><img src="mark.svg" width="43" height="43" alt="">Tenant SQLite</a>
-<nav><a href="#demo" data-ar="جرّب">Demo</a><a href="#install" data-ar="التثبيت">Install</a><a href="docs.html" data-ar="الدليل">Docs</a></nav>
+<nav><a href="#demo" data-ar="التجربة">Playground</a><a href="#benchmarks" data-ar="الأداء">Performance</a><a href="#install" data-ar="التثبيت">Install</a><a href="docs.html" data-ar="الدليل">Docs</a></nav>
 <button id="language" lang="ar">العربية</button>
 </div></header>
 <main>
 <section class="wrap hero">
-<div><div class="label" dir="ltr">NEXUS SCHOLAR &nbsp; / &nbsp; LARAVEL</div>
+<div class="intro"><a class="release" href="https://github.com/nexus-scholar/laravel-tenant-sqlite/releases/tag/v1.1.0"><bdi>v1.1.0</bdi> <span data-ar="نسخ احتياطية واستعادة مساحات العمل">Snapshots &amp; workspace recovery</span> ↗</a>
 <h1><span data-ar="تطبيق واحد.">One Laravel app.</span><br><em data-ar="ملف لكل مستأجر.">One file per tenant.</em></h1>
 <p data-ar="احتفظ بالمستخدمين والصلاحيات في قاعدة البيانات المركزية. واحفظ مشاريع كل فريق في ملف SQLite مستقل.">Keep users and permissions in your central database. Store each team’s projects in a separate SQLite file.</p>
-<div class="actions"><a class="primary" href="#install" data-ar="ابدأ التثبيت">Get started</a><a class="outline" href="https://github.com/nexus-scholar/laravel-tenant-sqlite" data-ar="الكود على GitHub">View on GitHub ↗</a></div>
+<div class="actions"><a class="primary" href="docs.html" data-ar="اقرأ الدليل">Read the docs</a><a class="outline" href="#demo" data-ar="جرّب التبديل">Try the demo ↓</a></div>
 </div>
-<div id="demo">
+<figure class="scene"><img src="workspaces.svg" alt="Laravel routes queries to Atlas and Oasis in separate SQLite files" width="640" height="484"></figure>
+</section>
+<div class="compat"><div class="wrap"><span>PHP 8.3+</span><span>Laravel 12 / 13</span><span>PDO SQLite</span><span>MIT</span><a href="https://github.com/nexus-scholar/laravel-tenant-sqlite">GitHub ↗</a></div></div>
+<section class="wrap lab" id="demo">
+<div class="labIntro">
+<div class="label" data-ar="مختبر تفاعلي">Interactive playground</div>
+<h2 data-ar="استعلام واحد، نتائج مختلفة.">Same query.<br>Different records.</h2>
+<p data-ar="أضف مشروعًا إلى أطلس، ثم انتقل إلى الواحة. ارجع إلى أطلس وستجد مشروعك هناك. تُحفظ التغييرات في ذاكرة هذه الصفحة فقط.">Add a project to Atlas, then switch to Oasis. Switch back to find your project right where you left it. Changes live only in this browser tab until you reload.</p>
+<div class="snippet" dir="ltr"><header>WorkspaceController.php</header><pre><span>TenantDatabase</span>::run(<i id="scopeName">'atlas'</i>,
+    <span>fn</span> () =&gt; Project::all()
+);</pre></div>
+<a class="more" href="docs.html#scope" data-ar="تتبّع الاتصالات المتداخلة ←">Step through nested scopes →</a>
+</div>
+<div class="sim">
 <div class="row"><strong data-ar="اختر مساحة العمل">Switch workspace</strong><small data-ar="محاكاة">Simulation</small></div>
 <div class="tabs" dir="ltr">
 <button aria-pressed="true" data-id="0">
@@ -41,12 +55,36 @@
 </div>
 <div class="result" aria-live="polite"><div class="row"><strong id="team">Atlas</strong><span data-ar="المشاريع">Projects</span></div>
 <ul id="records"><li>Soil survey</li><li>Forest cover</li></ul></div>
+<form id="addProject"><input id="name" maxlength="42" required aria-label="Project name" placeholder="Project name" dir="auto"><button data-ar="إضافة">+ Add</button></form>
+<button class="reset" type="button" id="reset" data-ar="إعادة ضبط التجربة">Reset demo</button>
 </div>
 </section>
-<section class="band"><div class="wrap features">
+<section class="band"><div class="wrap"><div class="label" data-ar="دورة الطلب">Request lifecycle</div><h2 data-ar="من هوية المستخدم إلى الملف الصحيح">From sign-in to the right file</h2></div><div class="wrap features">
 <article><b>01</b><h2 data-ar="حدّد المستأجر">Resolve the tenant</h2><p data-ar="تحقّق من صلاحية المستخدم أولًا، ثم فعّل اتصال مساحة العمل للطلب أو المهمة.">Authorize access in your app, then activate the workspace connection for a request or queued job.</p></article>
 <article><b>02</b><h2 data-ar="استخدم Eloquent">Use Eloquent</h2><p data-ar="أضف UsesTenantConnection إلى نماذج مساحة العمل. تبقى نماذج المستخدمين على الاتصال المركزي.">Add <code>UsesTenantConnection</code> to workspace models. User models stay on the central connection.</p></article>
 <article><b>03</b><h2 data-ar="أدِر كل ملف على حدة">Manage files separately</h2><p data-ar="نفّذ ترحيلات الجداول وافحص قاعدة البيانات وأنشئ نسخًا احتياطية لكل مساحة عمل على حدة.">Run migrations, inspect the database and create backups for individual workspaces.</p></article>
+</div></section>
+<section class="wrap recovery">
+<div class="parcel" dir="ltr" aria-hidden="true">
+<svg viewBox="0 0 400 210" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+<path d="M40 75 190 8l160 66-153 78Z" fill="#fff6de"/><path d="M40 75v60l157 70v-53Z" fill="#ffd066"/><path d="M197 152v53l153-72V74Z" fill="#eca951"/>
+<path d="m108 45 156 76v54l29-14v-54L138 31Z" fill="#fffdf5"/><path d="m65 103 67 30m-67-17 38 17" stroke-width="5"/>
+<circle cx="324" cy="60" r="37" fill="#0b7866"/><path d="m307 59 13 14 24-28" stroke="white" stroke-width="7" stroke-linecap="round"/></svg>
+<code>database.sqlite &nbsp; + &nbsp; manifest.json</code></div>
+<div><div class="label" data-ar="نسخ احتياطية ونقل البيانات">Backup &amp; transfer</div>
+<h2 data-ar="انقل مساحة عمل واحدة.">Move one workspace.</h2>
+<p data-ar="صدّر قاعدة بيانات واحدة وتحقق من سلامة الأرشيف. استورد نسخة مستقلة أو أوقف مساحة العمل قبل استعادتها. تبقى الحسابات والمرفقات خارج الأرشيف.">Export a single database and verify its archive. Import a separate copy or take the workspace offline to restore it. Central accounts and external attachments stay outside the archive.</p>
+<a class="more" href="docs.html#recovery" data-ar="خطوات الاستعادة ←">Follow the recovery guide →</a></div>
+</section>
+<section id="benchmarks"><div class="wrap measurements">
+<div><div class="label" data-ar="اختبار أداء محلي">Local benchmark</div>
+<h2 data-ar="كم يستغرق تنفيذ عشر قراءات؟">How long do ten reads take?</h2>
+<p data-ar="قِسنا قراءة السجل نفسه في 100 تجربة مزدوجة على ويندوز. قلّل جمع القراءات ضمن اتصال واحد الزمن الوسيط بنسبة 86٪ تقريبًا. قد تختلف نتائج خادمك.">We read the same record in 100 paired trials on Windows. Grouping the reads in one tenant scope cut median time by about 86%. Your server’s timings will vary.</p>
+<a class="more" href="https://github.com/nexus-scholar/laravel-tenant-sqlite/blob/v1.1.0/docs/11-performance.md" data-ar="المنهجية والنتائج ↗">Methods and results ↗</a></div>
+<div class="chart"><div class="row"><span data-ar="عشر قراءات · ٠–١٢٠ مللي ثانية">Ten reads · 0–120 ms</span><div class="modes"><button aria-pressed="true" data-mode="median" data-ar="الوسيط">Median</button><button aria-pressed="false" data-mode="tail">p99</button></div></div>
+<div aria-live="polite"><div class="row"><span data-ar="فتح اتصال لكل قراءة">Reopen each time</span><output dir="ltr">58.97 ms</output></div><div class="track"><div></div></div>
+<div class="row"><span data-ar="اتصال واحد">One scope</span><output dir="ltr">8.30 ms</output></div><div class="track"><div></div></div></div>
+<small data-ar="القيم الأقل أسرع. المئين 99 يوضح زمن القراءات البطيئة.">Lower is faster. p99 shows the slow end of the sample.</small></div>
 </div></section>
 <section class="wrap setup" id="install">
 <div><h2 data-ar="التثبيت">Installation</h2><p dir="ltr">PHP 8.3+ · Laravel 12 / 13 · PDO SQLite</p><a href="https://packagist.org/packages/nexus-scholar/laravel-tenant-sqlite" data-ar="الإصدارات على Packagist">Releases on Packagist ↗</a></div>

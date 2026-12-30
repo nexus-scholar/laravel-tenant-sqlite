@@ -6,25 +6,65 @@ const projects = {
   en: [['Soil survey', 'Forest cover'], ['Water quality', 'Rainfall atlas']],
   ar: [['مسح التربة', 'الغطاء الحرجي'], ['جودة المياه', 'أطلس الأمطار']]
 };
+const added = [[], []];
 let active = 0;
 let lang = new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en';
 function render() {
   document.documentElement.lang = lang;
-  document.querySelector('nav a:last-child').href = 'docs.html?lang=' + lang;
+  document.querySelectorAll('a[href^="docs.html"]').forEach(link => {
+    link.href = 'docs.html?lang=' + lang + link.hash;
+  });
+  get('name').placeholder = lang === 'ar' ? 'اسم المشروع' : 'Project name';
+  get('name').setAttribute('aria-label', get('name').placeholder);
+  get('name').setCustomValidity('');
+  document.querySelector('.scene img').alt = lang === 'ar'
+    ? 'يتصل تطبيق لارافيل بملفين منفصلين لأطلس والواحة'
+    : 'Laravel routes queries to Atlas and Oasis in separate SQLite files';
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   labels.forEach(el => el.innerHTML = el.dataset[lang]);
   get('language').lang = lang === 'ar' ? 'en' : 'ar';
   get('language').textContent = lang === 'ar' ? 'English' : 'العربية';
   tabs.forEach((el,i) => el.setAttribute('aria-pressed', String(i === active)));
-  get('demo').classList.toggle('second', active === 1);
+  get('scopeName').textContent = active ? "'oasis'" : "'atlas'";
+  document.querySelector('.sim').classList.toggle('second', active === 1);
   get('team').textContent = tabs[active].querySelector('strong').textContent;
-  get('records').replaceChildren(...projects[lang][active].map(name => {
+  get('records').replaceChildren(...projects[lang][active].concat(added[active]).map(name => {
     const item = document.createElement('li');
+    item.dir = 'auto';
     item.textContent = name;
     return item;
   }));
 }
 tabs.forEach((el,i) => el.onclick = () => { active = i; render(); });
+get('addProject').onsubmit = event => {
+  event.preventDefault();
+  const name = get('name').value.trim();
+  if (!name) {
+    get('name').setCustomValidity(lang === 'ar' ? 'أدخل اسمًا للمشروع' : 'Enter a project name');
+    get('name').reportValidity();
+    return;
+  }
+  added[active].push(name);
+  get('name').value = '';
+  render();
+  get('records').scrollTop = get('records').scrollHeight;
+};
+get('name').oninput = () => get('name').setCustomValidity('');
+get('reset').onclick = () => {
+  added.forEach(list => list.length = 0);
+  active = 0;
+  get('name').value = '';
+  render();
+};
+const modes = document.querySelectorAll('[data-mode]');
+modes.forEach(button => button.onclick = () => {
+  const times = button.dataset.mode === 'median' ? [58.97, 8.30] : [119.95, 17.88];
+  modes.forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+  document.querySelectorAll('.chart output').forEach((out,i) => {
+    out.textContent = times[i].toFixed(2) + ' ms';
+    document.querySelectorAll('.track div')[i].style.width = (times[i] / 120 * 100) + '%';
+  });
+});
 get('language').onclick = () => {
   lang = lang === 'ar' ? 'en' : 'ar';
   render();
