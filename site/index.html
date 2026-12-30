@@ -24,7 +24,16 @@
 </div>
 <div id="demo">
 <div class="row"><strong data-ar="اختر مساحة العمل">Switch workspace</strong><small data-ar="محاكاة">Simulation</small></div>
-<div class="tabs" dir="ltr"><button aria-pressed="true" data-id="0">Atlas</button><button aria-pressed="false" data-id="1">Oasis</button></div>
+<div class="tabs" dir="ltr">
+<button aria-pressed="true" data-id="0">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 13 5l6 12 4-7 8 16Z M8 15l5 2 4-4 M14 26l5-9"/></svg>
+<span><small data-ar="مستأجر">Tenant</small><strong>Atlas</strong></span>
+</button>
+<button aria-pressed="false" data-id="1">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 24q6-7 4-15M16 9Q10 0 4 8q7-2 12 1Q6 7 4 17q6-6 12-8Q16 0 26 3q-7 2-10 6 10-5 14 5-7-4-14-5 7 2 6 10l-6-10M3 25q3-3 7 0t7 0 7 0 5 0M6 29h19"/></svg>
+<span><small data-ar="مستأجر">Tenant</small><strong>Oasis</strong></span>
+</button>
+</div>
 <div class="map" dir="ltr">
 <code>Project::all()</code>
 <svg viewBox="0 0 320 48" preserveAspectRatio="none" aria-hidden="true"><path d="M160 0 V12 Q160 24 148 24 H92 Q80 24 80 36 V48"/><path d="M160 0 V12 Q160 24 172 24 H228 Q240 24 240 36 V48"/></svg>
@@ -45,5 +54,5 @@
 php artisan tenant-database:install
 php artisan migrate</pre></div>
 </section></main>
-<footer class="wrap row"><a href="https://github.com/nexus-scholar">Nexus Scholar</a><a href="https://github.com/nexus-scholar/laravel-tenant-sqlite/blob/main/LICENSE.md">MIT License ↗</a></footer>
+<footer class="wrap row"><a href="https://github.com/nexus-scholar">Nexus Scholar</a><a href="https://github.com/nexus-scholar/laravel-tenant-sqlite/blob/main/LICENSE.md">MIT License ↗</a><a href="https://mouadh.info/" dir="ltr">mouadh.info ↗</a></footer>
 </body></html>

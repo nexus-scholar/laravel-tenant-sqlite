@@ -17,7 +17,7 @@ function render() {
   get('language').textContent = lang === 'ar' ? 'English' : 'العربية';
   tabs.forEach((el,i) => el.setAttribute('aria-pressed', String(i === active)));
   get('demo').classList.toggle('second', active === 1);
-  get('team').textContent = tabs[active].textContent;
+  get('team').textContent = tabs[active].querySelector('strong').textContent;
   get('records').replaceChildren(...projects[lang][active].map(name => {
     const item = document.createElement('li');
     item.textContent = name;
