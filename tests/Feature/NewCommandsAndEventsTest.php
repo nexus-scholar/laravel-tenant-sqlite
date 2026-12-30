@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace NexusScholar\LaravelTenantSqlite\Tests\Feature;
 
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseActivated;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated;
 use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseMigrated;
@@ -54,14 +55,15 @@ it('activates tenant via middleware', function (): void {
     $user = TestUser::query()->create(['name' => 'Middleware User']);
     TenantDatabase::provision($user);
 
-    $request = new \Illuminate\Http\Request();
-    $request->setUserResolver(fn() => $user);
+    $request = new Request;
+    $request->setUserResolver(fn () => $user);
 
-    $middleware = new ActivateTenantDatabase();
+    $middleware = new ActivateTenantDatabase;
 
-    $middleware->handle($request, function() {
+    $middleware->handle($request, function () {
         expect(TenantDatabase::current())->not->toBeNull();
-        return new \Illuminate\Http\Response();
+
+        return new Response;
     });
 
     expect(TenantDatabase::current())->toBeNull();

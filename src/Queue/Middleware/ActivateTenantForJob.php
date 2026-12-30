@@ -10,14 +10,10 @@ class ActivateTenantForJob
 {
     public function handle(mixed $job, callable $next): mixed
     {
-        if (property_exists($job, 'tenantKey') && $job->tenantKey !== null) {
-            TenantDatabase::activate($job->tenantKey);
+        if (! isset($job->tenantKey)) {
+            return $next($job);
         }
 
-        try {
-            return $next($job);
-        } finally {
-            TenantDatabase::deactivate();
-        }
+        return TenantDatabase::run($job->tenantKey, fn () => $next($job));
     }
 }

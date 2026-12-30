@@ -14,8 +14,8 @@ it('restores empty context after run callback throws', function (): void {
     expect(TenantDatabase::current())->toBeNull();
 
     expect(fn () => TenantDatabase::run($user, function (): void {
-            throw new RuntimeException('boom');
-        }))
+        throw new RuntimeException('boom');
+    }))
         ->toThrow(RuntimeException::class, 'boom');
 
     expect(TenantDatabase::current())->toBeNull();
@@ -44,5 +44,3 @@ it('restores previous tenant context after nested run', function (): void {
     TenantDatabase::deactivate();
     expect(TenantDatabase::current())->toBeNull();
 });
-
-

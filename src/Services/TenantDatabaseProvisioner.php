@@ -6,6 +6,7 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\ProvisionsTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantProvisioningFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\ProvisionResult;
@@ -15,9 +16,7 @@ use Throwable;
 
 class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function provision(TenantContext $context): ProvisionResult
     {
@@ -25,18 +24,33 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
         $dir = dirname($path);
         $created = false;
 
+        $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
+        if ($record !== null) {
+            if ($record->status !== 'active' || $record->database_path !== $path || ! is_file($path)) {
+                throw new TenantProvisioningFailed('Registered tenant database is inactive, relocated or missing. Explicit recovery is required.');
+            }
+
+            return new ProvisionResult($context, $path, created: false, bootstrapped: false, schemaVersion: null);
+        }
+
         try {
             if (! $this->filesystem->exists($dir)) {
-                $this->filesystem->makeDirectory($dir, 0755, true);
+                if (! $this->filesystem->makeDirectory($dir, 0755, true) && ! is_dir($dir)) {
+                    throw new TenantProvisioningFailed('Failed to create tenant database directory.');
+                }
             }
 
             if (! $this->filesystem->exists($path)) {
-                $this->filesystem->put($path, '');
+                // Exclusive creation avoids truncating a file opened by a competing provisioner.
+                $file = fopen($path, 'xb');
+                if ($file === false || ! fclose($file)) {
+                    throw new TenantProvisioningFailed('Failed to create tenant database file.');
+                }
                 $created = true;
             }
 
             $this->applyPragmas($path);
-            $this->upsertMetadata($context);
+            $this->registerMetadata($context);
 
             $result = new ProvisionResult(
                 tenant: $context,
@@ -46,7 +60,7 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
                 schemaVersion: null,
             );
 
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseCreated($result));
+            event(new TenantDatabaseCreated($result));
 
             return $result;
         } catch (Throwable $e) {
@@ -57,7 +71,7 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
     private function applyPragmas(string $path): void
     {
         $pragmas = (array) config('tenant-database.pragmas', []);
-        $pdo = new PDO('sqlite:' . $path);
+        $pdo = new PDO('sqlite:'.$path);
 
         foreach ($pragmas as $name => $value) {
             $normalized = is_bool($value) ? ($value ? 'ON' : 'OFF') : (string) $value;
@@ -65,13 +79,11 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
         }
     }
 
-    private function upsertMetadata(TenantContext $context): void
+    private function registerMetadata(TenantContext $context): void
     {
-        TenantDatabaseRecord::query()->updateOrCreate(
+        $record = TenantDatabaseRecord::query()->create(
             [
                 'tenant_key' => $context->tenantKey,
-            ],
-            [
                 'tenant_type' => $context->ownerType,
                 'tenant_id' => (string) $context->ownerId,
                 'driver' => 'sqlite',
@@ -79,6 +91,8 @@ class TenantDatabaseProvisioner implements ProvisionsTenantDatabase
                 'status' => 'active',
             ],
         );
+        if (! $record->exists) {
+            throw new TenantProvisioningFailed('Tenant registration was not saved.');
+        }
     }
 }
-

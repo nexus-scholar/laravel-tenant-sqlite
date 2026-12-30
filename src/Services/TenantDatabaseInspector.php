@@ -13,9 +13,7 @@ use PDO;
 
 class TenantDatabaseInspector implements InspectsTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function inspect(TenantContext $context): InspectionResult
     {
@@ -41,7 +39,7 @@ class TenantDatabaseInspector implements InspectsTenantDatabase
 
     private function tableNames(string $path): array
     {
-        $pdo = new PDO('sqlite:' . $path);
+        $pdo = new PDO('sqlite:'.$path);
         $statement = $pdo->prepare('SELECT name FROM sqlite_master WHERE type = ? AND name NOT LIKE ? ORDER BY name');
 
         if ($statement === false || ! $statement->execute(['table', 'sqlite_%'])) {
@@ -49,23 +47,22 @@ class TenantDatabaseInspector implements InspectsTenantDatabase
         }
 
         return array_values(array_map(
-            static fn (array $row): string => (string) ($row['name'] ?? ''),
+            static fn (array $row): string => (string) $row['name'],
             array_filter($statement->fetchAll(PDO::FETCH_ASSOC), static fn (array $row): bool => isset($row['name']) && $row['name'] !== '')
         ));
     }
 
     private function pragmas(string $path): array
     {
-        $pdo = new PDO('sqlite:' . $path);
+        $pdo = new PDO('sqlite:'.$path);
         $result = [];
 
         foreach (array_keys((array) config('tenant-database.pragmas', [])) as $pragma) {
-            $statement = $pdo->query('PRAGMA ' . $pragma);
-            $row = $statement?->fetch(PDO::FETCH_NUM);
+            $statement = $pdo->query('PRAGMA '.$pragma);
+            $row = $statement === false ? false : $statement->fetch(PDO::FETCH_NUM);
             $result[$pragma] = $row[0] ?? null;
         }
 
         return $result;
     }
 }
-

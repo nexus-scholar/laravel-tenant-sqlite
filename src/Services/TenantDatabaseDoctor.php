@@ -13,9 +13,7 @@ use Throwable;
 
 class TenantDatabaseDoctor
 {
-    public function __construct(private readonly Repository $config)
-    {
-    }
+    public function __construct(private readonly Repository $config) {}
 
     public function diagnose(): DoctorResult
     {
@@ -54,14 +52,14 @@ class TenantDatabaseDoctor
         }
 
         if (! is_dir($basePath)) {
-            return DoctorCheck::fail('Base path', $basePath . ' does not exist.');
+            return DoctorCheck::fail('Base path', $basePath.' does not exist.');
         }
 
         if (! is_writable($basePath)) {
-            return DoctorCheck::fail('Base path', $basePath . ' is not writable.');
+            return DoctorCheck::fail('Base path', $basePath.' is not writable.');
         }
 
-        return DoctorCheck::pass('Base path', $basePath . ' is ready.');
+        return DoctorCheck::pass('Base path', $basePath.' is ready.');
     }
 
     private function migrationPathsCheck(): DoctorCheck
@@ -76,7 +74,7 @@ class TenantDatabaseDoctor
         }
 
         if ($missing !== []) {
-            return DoctorCheck::fail('Migration paths', implode(', ', $missing) . ' are missing.');
+            return DoctorCheck::fail('Migration paths', implode(', ', $missing).' are missing.');
         }
 
         return DoctorCheck::pass('Migration paths', 'All configured tenant migration paths exist.');
@@ -90,7 +88,7 @@ class TenantDatabaseDoctor
             return DoctorCheck::warn('Config file', 'tenant-database.php has not been published to the host app.');
         }
 
-        return DoctorCheck::pass('Config file', $published . ' exists.');
+        return DoctorCheck::pass('Config file', $published.' exists.');
     }
 
     private function metadataTableCheck(): DoctorCheck
@@ -112,4 +110,3 @@ class TenantDatabaseDoctor
         }
     }
 }
-

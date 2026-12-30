@@ -8,7 +8,7 @@ use NexusScholar\LaravelTenantSqlite\Facades\TenantDatabase;
 use NexusScholar\LaravelTenantSqlite\Tests\Fixtures\Models\TestUser;
 
 it('creates a zip backup when --compress is used', function (): void {
-    if (! class_exists(\ZipArchive::class)) {
+    if (! class_exists(ZipArchive::class)) {
         test()->markTestSkipped('ZipArchive extension is not available in this environment.');
     }
 
@@ -28,7 +28,7 @@ it('creates a zip backup when --compress is used', function (): void {
     $backupDir = (string) config('tenant-database.backup.directory');
     // The command deactivates tenant context; fetch the key through inspection.
     $tenantKey = TenantDatabase::inspect($user)->tenant->tenantKey;
-    $tenantBackupDir = $backupDir . DIRECTORY_SEPARATOR . $tenantKey;
+    $tenantBackupDir = $backupDir.DIRECTORY_SEPARATOR.$tenantKey;
 
     expect(File::exists($tenantBackupDir))->toBeTrue();
     expect(collect(File::files($tenantBackupDir))->contains(fn ($file) => str_ends_with($file->getFilename(), '.zip')))->toBeTrue();
@@ -45,6 +45,3 @@ it('fails backup command for archived tenants', function (): void {
         'tenant' => (string) $user->getKey(),
     ]))->toThrow(TenantActivationFailed::class, 'archived or purged');
 });
-
-
-

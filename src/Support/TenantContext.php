@@ -12,7 +12,5 @@ final class TenantContext
         public readonly string|int $ownerId,
         public readonly string $databasePath,
         public readonly string $connectionName = 'tenant',
-    ) {
-    }
+    ) {}
 }
-

@@ -32,4 +32,3 @@ it('prints backup output from the artisan command', function (): void {
         ->expectsOutputToContain('Tenant key:')
         ->expectsOutputToContain('Backup path:');
 });
-

@@ -11,4 +11,3 @@ interface MigratesTenantDatabase
 {
     public function migrate(TenantContext $context, bool $fresh = false, bool $seed = false): MigrationResult;
 }
-

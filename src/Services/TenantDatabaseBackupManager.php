@@ -6,53 +6,81 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Filesystem\Filesystem;
 use NexusScholar\LaravelTenantSqlite\Contracts\BacksUpTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseBackedUp;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantBackupFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\BackupResult;
 use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
+use Throwable;
 use ZipArchive;
 
 class TenantDatabaseBackupManager implements BacksUpTenantDatabase
 {
-    public function __construct(private readonly Filesystem $filesystem)
-    {
-    }
+    public function __construct(private readonly Filesystem $filesystem) {}
 
     public function backup(TenantContext $context, ?string $name = null, bool $compress = false): BackupResult
     {
         $source = $context->databasePath;
-
-        if (! $this->filesystem->exists($source)) {
+        if (! $this->filesystem->isFile($source)) {
             throw new TenantBackupFailed('Cannot back up a missing tenant database.');
         }
 
-        $directory = $this->backupDirectory($context->tenantKey);
-        $this->filesystem->ensureDirectoryExists($directory);
-
-        $timestamp = now()->format('Ymd_His');
-        $baseName = trim((string) $name) !== '' ? trim((string) $name) : 'tenant';
-
-        if ($compress) {
-            $path = $directory . DIRECTORY_SEPARATOR . $timestamp . '-' . $baseName . '.zip';
-            $this->zipBackup($source, $path);
-        } else {
-            $path = $directory . DIRECTORY_SEPARATOR . $timestamp . '-' . $baseName . '.sqlite';
-            $this->filesystem->copy($source, $path);
+        $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
+        if ($record !== null && ($record->database_path !== $source || $record->status !== 'active')) {
+            throw new TenantBackupFailed('Tenant database is inactive or differs from its registered path.');
         }
 
-        $record = TenantDatabaseRecord::query()->where('tenant_key', $context->tenantKey)->first();
+        $directory = $this->backupDirectory($context->tenantKey);
+        $label = trim((string) $name);
+        if (preg_match('~[\\\\/\x00-\x1f]~', $label)) {
+            throw new TenantBackupFailed('Backup name must be a file label.');
+        }
+
+        $prefix = $directory.DIRECTORY_SEPARATOR.now()->format('Ymd_His')
+            .'-'.bin2hex(random_bytes(8)).'-'.($label === '' ? 'tenant' : $label);
+        $path = $prefix.($compress ? '.zip' : '.sqlite');
+        $snapshot = $prefix.'.sqlite.part';
+        $archive = $prefix.'.zip.part';
+
+        try {
+            $this->filesystem->ensureDirectoryExists($directory);
+            SqliteSnapshot::create($source, $snapshot);
+            if ($compress) {
+                $this->zipBackup($snapshot, $archive, basename($source));
+                if (! $this->filesystem->delete($snapshot)) {
+                    throw new TenantBackupFailed('Failed to remove temporary uncompressed snapshot.');
+                }
+            }
+
+            if (! $this->filesystem->move($compress ? $archive : $snapshot, $path)) {
+                throw new TenantBackupFailed('Failed to publish the backup.');
+            }
+        } catch (TenantBackupFailed $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new TenantBackupFailed('Failed to create tenant snapshot.', previous: $e);
+        } finally {
+            foreach ([$snapshot, $archive] as $temporary) {
+                if (is_file($temporary) && ! $this->filesystem->delete($temporary)) {
+                    throw new TenantBackupFailed("Failed to remove temporary backup file {$temporary}.");
+                }
+            }
+        }
+
         if ($record !== null) {
             $meta = array_merge($record->meta ?? [], [
                 'last_backup_at' => now()->toIso8601String(),
                 'last_backup_path' => $path,
             ]);
 
-            $record->forceFill(['meta' => $meta])->save();
+            if (! $record->forceFill(['meta' => $meta])->save()) {
+                throw new TenantBackupFailed("Snapshot published at {$path} but metadata was not saved.");
+            }
         }
 
         $result = new BackupResult($context, $path);
 
-        event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseBackedUp($result));
+        event(new TenantDatabaseBackedUp($result));
 
         return $result;
     }
@@ -61,23 +89,28 @@ class TenantDatabaseBackupManager implements BacksUpTenantDatabase
     {
         $root = (string) config('tenant-database.backup.directory', storage_path('app/tenant-backups'));
 
-        return rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $tenantKey;
+        return rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$tenantKey;
     }
 
-    private function zipBackup(string $source, string $target): void
+    private function zipBackup(string $source, string $target, string $entry): void
     {
         if (! class_exists(ZipArchive::class)) {
             throw new TenantBackupFailed('ZIP compression is not available on this system.');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($target, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new TenantBackupFailed('Failed to create backup archive.');
         }
 
-        $zip->addFile($source, basename($source));
-        $zip->close();
+        try {
+            if (! $zip->addFile($source, $entry)) {
+                throw new TenantBackupFailed('Failed to add snapshot to archive.');
+            }
+        } finally {
+            if (! $zip->close()) {
+                throw new TenantBackupFailed('Failed to finalize backup archive.');
+            }
+        }
     }
 }
-
-

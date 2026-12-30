@@ -23,4 +23,3 @@ it('keeps about output resilient when metadata table is missing', function (): v
         ->expectsOutputToContain('Metadata records')
         ->expectsOutputToContain('n/a');
 });
-

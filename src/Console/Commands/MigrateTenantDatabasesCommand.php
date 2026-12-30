@@ -11,7 +11,11 @@ use Throwable;
 
 class MigrateTenantDatabasesCommand extends Command
 {
-    protected $signature = 'tenant-database:migrate {--tenant=* : Specific tenant(s) to migrate} {--fresh : Wipe the database and re-run all migrations} {--seed : Seed the database after migrating}';
+    protected $signature = 'tenant-database:migrate
+        {--tenant=* : Tenant key or numeric owner ID, repeat for multiple tenants}
+        {--fresh : Wipe selected databases and re-run migrations (requires --tenant and --force)}
+        {--force : Confirm deletion of all data in the selected databases with --fresh}
+        {--seed : Seed the database after migrating}';
 
     protected $description = 'Run migrations for tenant databases';
 
@@ -21,7 +25,34 @@ class MigrateTenantDatabasesCommand extends Command
         $fresh = (bool) $this->option('fresh');
         $seed = (bool) $this->option('seed');
 
-        if (empty($tenantInputs)) {
+        if ($fresh) {
+            if (empty($tenantInputs) || ! $this->option('force')) {
+                $this->error('Fresh migrations require explicit --tenant selections and --force.');
+
+                return self::FAILURE;
+            }
+
+            // Resolve the entire selection before wiping the first database.
+            $tenantKeys = collect();
+            foreach ($tenantInputs as $input) {
+                $input = trim((string) $input);
+                $column = ctype_digit($input) ? 'tenant_id' : 'tenant_key';
+                $matches = TenantDatabaseRecord::query()->where($column, $input)->limit(2)->get();
+                $record = $matches->first();
+
+                if ($input === '' || $matches->count() !== 1 || $record->status !== 'active'
+                    || ! is_file($record->database_path) || ctype_digit($record->tenant_key)
+                    || $tenants->path($record->tenant_key) !== $record->database_path) {
+                    $this->error("Tenant [{$input}] must identify one active database. No resets started.");
+
+                    return self::FAILURE;
+                }
+
+                $tenantKeys->put($record->tenant_key, $record->tenant_key);
+            }
+
+            $this->warn("Resetting {$tenantKeys->count()} selected tenant database(s).");
+        } elseif (empty($tenantInputs)) {
             $tenantKeys = TenantDatabaseRecord::query()
                 ->where('status', 'active')
                 ->pluck('tenant_key');
@@ -49,7 +80,7 @@ class MigrateTenantDatabasesCommand extends Command
                 $success++;
             } catch (Throwable $e) {
                 $failed++;
-                $errors[] = "Tenant [{$tenantKey}]: " . $e->getMessage();
+                $errors[] = "Tenant [{$tenantKey}]: ".$e->getMessage();
             }
             $bar->advance();
         }

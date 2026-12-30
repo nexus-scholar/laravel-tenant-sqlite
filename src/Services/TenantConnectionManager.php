@@ -13,29 +13,42 @@ use Throwable;
 
 class TenantConnectionManager implements ActivatesTenantConnection
 {
-    public function __construct(private readonly Repository $config)
-    {
-    }
+    /** @var array<string, array<string, mixed>> */
+    private array $originals = [];
+
+    public function __construct(private readonly Repository $config) {}
 
     public function activate(TenantContext $context): void
     {
-        $connectionName = $context->connectionName;
+        $name = $context->connectionName;
+        foreach (DB::getConnections() as $key => $connection) {
+            if (($name === $key || isset($this->originals[$key])) && $connection->transactionLevel() > 0) {
+                throw new TenantActivationFailed('Cannot switch tenant connection during an active transaction.');
+            }
+        }
 
-        $settings = [
+        // Keep an absent key distinct from an explicitly configured null.
+        $connections = (array) $this->config->get('database.connections', []);
+        $previous = array_intersect_key($connections, [$name => true]);
+        $pragmas = (array) $this->config->get('tenant-database.pragmas', []);
+        $connections[$name] = [
             'driver' => 'sqlite',
             'database' => $context->databasePath,
             'prefix' => '',
-            'foreign_key_constraints' => true,
+            'foreign_key_constraints' => $pragmas['foreign_keys'] ?? true,
+            'busy_timeout' => $pragmas['busy_timeout'] ?? null,
+            'journal_mode' => $pragmas['journal_mode'] ?? null,
+            'synchronous' => $pragmas['synchronous'] ?? null,
         ];
 
-        $this->config->set("database.connections.{$connectionName}", $settings);
-
         try {
-            DB::purge($connectionName);
-            DB::reconnect($connectionName);
-
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseActivated($context));
+            DB::purge($name);
+            $this->config->set('database.connections', $connections);
+            // Laravel opens PDO lazily. Verify the physical file before announcing activation.
+            DB::connection($name)->getPdo();
+            $this->originals[$name] ??= $previous;
         } catch (Throwable $e) {
+            $this->restore($name, $previous);
             throw new TenantActivationFailed('Failed to activate tenant connection.', previous: $e);
         }
     }
@@ -43,8 +56,20 @@ class TenantConnectionManager implements ActivatesTenantConnection
     public function deactivate(?string $connectionName = null): void
     {
         $name = $connectionName ?? (string) $this->config->get('tenant-database.connection_name', 'tenant');
+        if (isset($this->originals[$name])) {
+            $this->restore($name, $this->originals[$name]);
+            unset($this->originals[$name]);
+        }
+    }
 
+    /** @param array<string, mixed> $previous */
+    private function restore(string $name, array $previous): void
+    {
         DB::purge($name);
+        $connections = (array) $this->config->get('database.connections', []);
+        if ($previous === []) {
+            unset($connections[$name]);
+        }
+        $this->config->set('database.connections', array_replace($connections, $previous));
     }
 }
-

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\DB;
+use Laravel\Ai\AiServiceProvider;
+use NexusScholar\LaravelTenantSqlite\TenantDatabaseServiceProvider;
+use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\Console\Output\ConsoleOutput;
+
+$repo = dirname(__DIR__);
+$consumer = getenv('BENCH_APP') ?: $repo;
+require $consumer.'/vendor/autoload.php';
+require __DIR__.'/BenchmarkCommand.php';
+
+$root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lts-bench-'.bin2hex(random_bytes(12));
+$files = new Filesystem;
+$files->makeDirectory($root, 0700);
+try {
+    foreach (['bootstrap/cache', 'storage/logs', 'database/migrations/tenant'] as $dir) {
+        $files->ensureDirectoryExists("$root/$dir");
+    }
+    $files->put("$root/composer.json", json_encode(['autoload' => ['psr-4' => ['App\\' => 'app/']]]));
+    $providers = [TenantDatabaseServiceProvider::class];
+    if (class_exists(AiServiceProvider::class)) {
+        $providers[] = AiServiceProvider::class;
+    }
+    $app = Application::configure(basePath: $root)->withExceptions()->withProviders($providers)->create();
+    $kernel = $app->make(Kernel::class);
+    $kernel->bootstrap();
+    $db = "$root/database/registry.sqlite";
+    touch($db);
+    config([
+        'database.default' => 'benchmark',
+        'database.connections' => ['benchmark' => ['driver' => 'sqlite', 'database' => $db, 'foreign_key_constraints' => true]],
+        'queue.default' => 'database', 'queue.connections.database.connection' => 'benchmark',
+        'queue.failed.database' => 'benchmark', 'cache.default' => 'array',
+        'ai.conversations.connection' => 'tenant',
+        'app.env' => 'testing', 'app.key' => bin2hex(random_bytes(16)),
+    ]);
+    foreach (glob($repo.'/tests/Fixtures/migrations/tenant/*.php') as $file) {
+        $files->copy($file, database_path('migrations/tenant/'.basename($file)));
+    }
+    (require $repo.'/database/migrations/2026_04_23_000000_create_tenant_databases_table.php')->up();
+    $kernel->registerCommand(new BenchmarkCommand);
+    $exit = $kernel->handle(new ArgvInput, new ConsoleOutput);
+} finally {
+    if (isset($app) && $app->bound('db')) {
+        foreach (array_keys(DB::getConnections()) as $name) {
+            DB::purge($name);
+        }
+    }
+    gc_collect_cycles();
+    if (! $files->deleteDirectory($root)) {
+        fwrite(STDERR, "Cleanup failed: $root\n");
+        $exit = 1;
+    }
+}
+exit($exit);

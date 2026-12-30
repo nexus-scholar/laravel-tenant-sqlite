@@ -18,6 +18,7 @@ class PurgeTenantDatabaseCommand extends Command
     {
         if (! $this->option('force')) {
             $this->error('Purge requires --force.');
+
             return self::FAILURE;
         }
 
@@ -25,13 +26,13 @@ class PurgeTenantDatabaseCommand extends Command
             $result = $tenants->purge($this->argument('tenant'), true);
         } catch (TenantPurgeFailed $e) {
             $this->error($e->getMessage());
+
             return self::FAILURE;
         }
 
-        $this->line('Tenant key: ' . $result->tenant->tenantKey);
-        $this->line('Purged path: ' . $result->path);
+        $this->line('Tenant key: '.$result->tenant->tenantKey);
+        $this->line('Purged path: '.$result->path);
 
         return self::SUCCESS;
     }
 }
-

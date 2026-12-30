@@ -1,0 +1,628 @@
+{
+    "unit": "ms unless otherwise labelled",
+    "percentile": "nearest rank; ordinary median for even trial totals",
+    "inputs": {
+        "core-100": "d1800be930b381ddf16d93bd8bc7ec8a344ec0cbefab748f5e9fb837ca954727",
+        "core-1000": "77e27283a530a98f6840dc646bb79bdaededa16e428d363d098b24531dc6e3c4",
+        "scope": "dabbb13c71227c26245875b73eca41823cc78e92b403da00df28c87df81918bb",
+        "lifecycle": "8f10a211441833b017f35d9d85b7f1cd98a93590923090bb8b1d99509b90db90",
+        "jobs": "c43b72d407906acedc96b4ece30e627b0663abbca252ca52a8b83b61eca4127b",
+        "writers-1-1": "15e5c5336f6e74b06e6fac7ddb81d30475ace671f9b64d98b6ebfca3c58f7a68",
+        "writers-1-2": "31ef1045cf4cca2fba4e01c09bcdbd01b7478febf96952fca9b38051d99565fd",
+        "writers-1-3": "f4a9daa1b2f79b0a3eab03cdbeb0b9b75b9769752c97b95220fb94051775efd0",
+        "writers-1-4": "138dbfa1081ab2242a41f4b25260113d703551371d90c6b927cc331dbe8202c9",
+        "writers-4-1": "1482559e7cafcc05cd9915a97e4dd2b63da33d19d8b27e814e007c22feeec7aa",
+        "writers-4-2": "e3de8694ea2b65a338c9bdd47ec77e423dc424a481570f4d9b8e64f12f1b6ec4",
+        "writers-4-3": "bd385238f3345c0ddb61cec0ca2122b9c0ab44c5f12288f675d70c108709333f",
+        "writers-4-4": "6e24bceed847d71fc953ad8a21ecae272d018ca28179591f30eb8fa6ccda7e2c"
+    },
+    "core": {
+        "100": {
+            "sizes": {
+                "empty": {
+                    "registry_bytes": 49152,
+                    "tenant_bytes": 409600
+                },
+                "initial": {
+                    "registry_bytes": 53248,
+                    "tenant_bytes": 1638400
+                },
+                "upgraded": {
+                    "registry_bytes": 53248,
+                    "tenant_bytes": 2048000
+                }
+            },
+            "timings": {
+                "provision": {
+                    "n": 100,
+                    "min": 20.7283,
+                    "max": 317.4668,
+                    "sum": 3220.5713,
+                    "p50": 23.0783,
+                    "p95": 75.6395,
+                    "p99": 163.226
+                },
+                "initial_migration": {
+                    "n": 100,
+                    "min": 35.4542,
+                    "max": 213.5145,
+                    "sum": 5870.8787,
+                    "p50": 40.0223,
+                    "p95": 138.7876,
+                    "p99": 212.0947
+                },
+                "upgrade_batch": {
+                    "n": 1,
+                    "min": 4754.637,
+                    "max": 4754.637,
+                    "sum": 4754.637,
+                    "p50": 4754.637
+                },
+                "noop_batch": {
+                    "n": 1,
+                    "min": 1740.6478,
+                    "max": 1740.6478,
+                    "sum": 1740.6478,
+                    "p50": 1740.6478
+                },
+                "scope": {
+                    "n": 1000,
+                    "min": 4.8488,
+                    "max": 268.4348,
+                    "sum": 6406.8547,
+                    "p50": 6.0394,
+                    "p95": 6.9295,
+                    "p99": 7.7541
+                },
+                "scoped_read": {
+                    "n": 1000,
+                    "min": 5.4879,
+                    "max": 359.3398,
+                    "sum": 7016.6804,
+                    "p50": 6.5409,
+                    "p95": 7.4496,
+                    "p99": 8.5002
+                },
+                "scoped_insert": {
+                    "n": 1000,
+                    "min": 10.6562,
+                    "max": 193.6182,
+                    "sum": 13159.8212,
+                    "p50": 12.1395,
+                    "p95": 14.9701,
+                    "p99": 34.1193
+                },
+                "open_read": {
+                    "n": 1000,
+                    "min": 0.3342,
+                    "max": 22.2287,
+                    "sum": 685.9118,
+                    "p50": 0.4707,
+                    "p95": 1.3491,
+                    "p99": 3.4098
+                },
+                "open_insert": {
+                    "n": 1000,
+                    "min": 0.3949,
+                    "max": 116.9568,
+                    "sum": 957.6227,
+                    "p50": 0.5236,
+                    "p95": 1.7065,
+                    "p99": 5.1964
+                }
+            }
+        },
+        "1000": {
+            "sizes": {
+                "empty": {
+                    "registry_bytes": 315392,
+                    "tenant_bytes": 4096000
+                },
+                "initial": {
+                    "registry_bytes": 348160,
+                    "tenant_bytes": 16384000
+                },
+                "upgraded": {
+                    "registry_bytes": 348160,
+                    "tenant_bytes": 20480000
+                }
+            },
+            "timings": {
+                "provision": {
+                    "n": 1000,
+                    "min": 16.3269,
+                    "max": 411.0983,
+                    "sum": 24690.7254,
+                    "p50": 22.6381,
+                    "p95": 30.873,
+                    "p99": 53.8955
+                },
+                "initial_migration": {
+                    "n": 1000,
+                    "min": 26.6753,
+                    "max": 2827.0069,
+                    "sum": 118493.7554,
+                    "p50": 34.8528,
+                    "p95": 666.4291,
+                    "p99": 1475.8477
+                },
+                "upgrade_batch": {
+                    "n": 1,
+                    "min": 105124.8852,
+                    "max": 105124.8852,
+                    "sum": 105124.8852,
+                    "p50": 105124.8852
+                },
+                "noop_batch": {
+                    "n": 1,
+                    "min": 106014.5611,
+                    "max": 106014.5611,
+                    "sum": 106014.5611,
+                    "p50": 106014.5611
+                },
+                "scope": {
+                    "n": 1000,
+                    "min": 7.0549,
+                    "max": 410.7096,
+                    "sum": 13752.5006,
+                    "p50": 9.6287,
+                    "p95": 15.8999,
+                    "p99": 155.7146
+                },
+                "scoped_read": {
+                    "n": 1000,
+                    "min": 7.2675,
+                    "max": 349.4718,
+                    "sum": 14794.3088,
+                    "p50": 10.1737,
+                    "p95": 28.2349,
+                    "p99": 149.256
+                },
+                "scoped_insert": {
+                    "n": 1000,
+                    "min": 12.2923,
+                    "max": 434.0265,
+                    "sum": 30218.6112,
+                    "p50": 17.8415,
+                    "p95": 74.4469,
+                    "p99": 250.1847
+                },
+                "open_read": {
+                    "n": 1000,
+                    "min": 0.4528,
+                    "max": 53.2108,
+                    "sum": 1006.3789,
+                    "p50": 0.7163,
+                    "p95": 1.3903,
+                    "p99": 4.025
+                },
+                "open_insert": {
+                    "n": 1000,
+                    "min": 0.5393,
+                    "max": 55.479,
+                    "sum": 1386.0072,
+                    "p50": 0.8017,
+                    "p95": 2.2497,
+                    "p99": 13.1346
+                }
+            }
+        }
+    },
+    "scope": {
+        "reopen": {
+            "n": 100,
+            "min": 41.8605,
+            "max": 122.7833,
+            "sum": 6495.5882,
+            "p50": 58.9739,
+            "p95": 99.1314,
+            "p99": 119.9521
+        },
+        "grouped": {
+            "n": 100,
+            "min": 5.9343,
+            "max": 18.0485,
+            "sum": 936.0451,
+            "p50": 8.3041,
+            "p95": 15.5037,
+            "p99": 17.8794
+        }
+    },
+    "lifecycle": {
+        "1": {
+            "timings": {
+                "snapshot": {
+                    "n": 5,
+                    "min": 61.8911,
+                    "max": 94.9137,
+                    "sum": 371.9057,
+                    "p50": 68.7275
+                },
+                "zip_backup": {
+                    "n": 5,
+                    "min": 148.5724,
+                    "max": 194.9073,
+                    "sum": 895.7196,
+                    "p50": 188.8137
+                },
+                "export": {
+                    "n": 5,
+                    "min": 255.1981,
+                    "max": 297.792,
+                    "sum": 1388.7123,
+                    "p50": 274.515
+                },
+                "verify_snapshot": {
+                    "n": 5,
+                    "min": 50.2505,
+                    "max": 70.4869,
+                    "sum": 292.5548,
+                    "p50": 56.1576
+                },
+                "verify_zip": {
+                    "n": 5,
+                    "min": 58.8984,
+                    "max": 80.6964,
+                    "sum": 345.9001,
+                    "p50": 68.3628
+                },
+                "verify_export": {
+                    "n": 5,
+                    "min": 66.4952,
+                    "max": 110.2419,
+                    "sum": 441.928,
+                    "p50": 86.5554
+                },
+                "restore_snapshot": {
+                    "n": 5,
+                    "min": 59.8608,
+                    "max": 106.1211,
+                    "sum": 365.5543,
+                    "p50": 64.1282
+                },
+                "import_export": {
+                    "n": 5,
+                    "min": 75.1481,
+                    "max": 175.918,
+                    "sum": 577.3375,
+                    "p50": 104.6596
+                }
+            },
+            "source_bytes": 1040384,
+            "snapshot_bytes": 1040384,
+            "median_zip_bytes": 353897,
+            "median_export_bytes": 354139,
+            "verified_round_trips": 5
+        },
+        "10": {
+            "timings": {
+                "snapshot": {
+                    "n": 5,
+                    "min": 157.8918,
+                    "max": 548.3108,
+                    "sum": 1441.6876,
+                    "p50": 233.1003
+                },
+                "zip_backup": {
+                    "n": 5,
+                    "min": 508.3356,
+                    "max": 2069.2615,
+                    "sum": 5544.7712,
+                    "p50": 940.1597
+                },
+                "export": {
+                    "n": 5,
+                    "min": 722.9884,
+                    "max": 3200.1193,
+                    "sum": 8173.6506,
+                    "p50": 1473.8668
+                },
+                "verify_snapshot": {
+                    "n": 5,
+                    "min": 102.1708,
+                    "max": 436.6044,
+                    "sum": 1178.4205,
+                    "p50": 224.6947
+                },
+                "verify_zip": {
+                    "n": 5,
+                    "min": 146.01,
+                    "max": 639.5872,
+                    "sum": 1785.8658,
+                    "p50": 385.5583
+                },
+                "verify_export": {
+                    "n": 5,
+                    "min": 140.1617,
+                    "max": 624.5589,
+                    "sum": 1823.1578,
+                    "p50": 374.0591
+                },
+                "restore_snapshot": {
+                    "n": 5,
+                    "min": 114.9126,
+                    "max": 403.3119,
+                    "sum": 1236.4786,
+                    "p50": 251.3212
+                },
+                "import_export": {
+                    "n": 5,
+                    "min": 149.3547,
+                    "max": 516.5375,
+                    "sum": 1716.6615,
+                    "p50": 357.0832
+                }
+            },
+            "source_bytes": 10280960,
+            "snapshot_bytes": 10280960,
+            "median_zip_bytes": 3538028,
+            "median_export_bytes": 3538270,
+            "verified_round_trips": 5
+        }
+    },
+    "jobs": {
+        "n": 1000,
+        "min": 17.1227,
+        "max": 2183.1421,
+        "sum": 27725.4222,
+        "p50": 23.6124,
+        "p95": 35.6375,
+        "p99": 58.5981,
+        "first100": {
+            "n": 100,
+            "min": 20.2099,
+            "max": 100.4084,
+            "sum": 2478.8687,
+            "p50": 23.6663,
+            "p95": 26.2011,
+            "p99": 52.0661
+        },
+        "last100": {
+            "n": 100,
+            "min": 17.1227,
+            "max": 143.9488,
+            "sum": 2189.4862,
+            "p50": 20.3212,
+            "p95": 26.919,
+            "p99": 29.9228
+        },
+        "heap_before": {
+            "jobs": 0,
+            "live_bytes": 29994704,
+            "allocated_bytes": 31457280
+        },
+        "heap_end": {
+            "jobs": 1000,
+            "live_bytes": 31259088,
+            "allocated_bytes": 33554432
+        },
+        "post_gc": {
+            "live_bytes": 30011280,
+            "allocated_bytes": 33554432
+        },
+        "peak_sampled_live": 31259088,
+        "verified_rows": [
+            500,
+            500
+        ]
+    },
+    "ai": {
+        "stateless": {
+            "n": 100,
+            "min": 3.972,
+            "max": 8.9111,
+            "sum": 552.1562,
+            "p50": 5.533,
+            "p95": 7.4357,
+            "p99": 8.1001
+        },
+        "new_conversation": {
+            "n": 100,
+            "min": 9.5666,
+            "max": 19.6146,
+            "sum": 1267.9437,
+            "p50": 12.8284,
+            "p95": 15.714,
+            "p99": 17.8809
+        },
+        "growing_thread": {
+            "n": 100,
+            "min": 9.8541,
+            "max": 26.3297,
+            "sum": 1486.5208,
+            "p50": 15.3753,
+            "p95": 20.0923,
+            "p99": 20.9771
+        },
+        "first20": {
+            "n": 20,
+            "min": 9.8541,
+            "max": 11.9936,
+            "sum": 215.72,
+            "p50": 10.5162
+        },
+        "last20": {
+            "n": 20,
+            "min": 15.3753,
+            "max": 26.3297,
+            "sum": 359.4504,
+            "p50": 17.4275
+        },
+        "verified": {
+            "stateless": {
+                "conversations": 0,
+                "completed_messages": 0
+            },
+            "new_conversation": {
+                "conversations": 100,
+                "completed_messages": 200
+            },
+            "growing_thread": {
+                "conversations": 1,
+                "completed_messages": 200
+            }
+        }
+    },
+    "writers": {
+        "1": {
+            "shared": {
+                "writes_per_s": {
+                    "median": 13012.747469883376,
+                    "min": 10495.35449371722,
+                    "max": 16163.15737581442
+                },
+                "p50_ms": {
+                    "median": 0.048299999999999996,
+                    "min": 0.0392,
+                    "max": 0.0578
+                },
+                "p95_ms": {
+                    "median": 0.1189,
+                    "min": 0.0961,
+                    "max": 0.1618
+                },
+                "p99_ms": {
+                    "median": 0.2153,
+                    "min": 0.1478,
+                    "max": 0.3816
+                },
+                "max_ms": {
+                    "median": 6.7554,
+                    "min": 6.3656,
+                    "max": 6.9936
+                },
+                "start_skew_ms": {
+                    "median": 0,
+                    "min": 0,
+                    "max": 0
+                },
+                "all_workers_overlap_ms": {
+                    "median": 154.71359999999999,
+                    "min": 123.7382,
+                    "max": 190.5605
+                },
+                "verified_rows": 8000,
+                "lock_errors": 0
+            },
+            "independent": {
+                "writes_per_s": {
+                    "median": 13295.53927464292,
+                    "min": 11717.73842961213,
+                    "max": 13806.538638633869
+                },
+                "p50_ms": {
+                    "median": 0.04745,
+                    "min": 0.0434,
+                    "max": 0.0508
+                },
+                "p95_ms": {
+                    "median": 0.1162,
+                    "min": 0.1027,
+                    "max": 0.1354
+                },
+                "p99_ms": {
+                    "median": 0.22060000000000002,
+                    "min": 0.1636,
+                    "max": 0.2458
+                },
+                "max_ms": {
+                    "median": 8.94225,
+                    "min": 6.2419,
+                    "max": 11.0409
+                },
+                "start_skew_ms": {
+                    "median": 0,
+                    "min": 0,
+                    "max": 0
+                },
+                "all_workers_overlap_ms": {
+                    "median": 150.475,
+                    "min": 144.8589,
+                    "max": 170.6814
+                },
+                "verified_rows": 8000,
+                "lock_errors": 0
+            }
+        },
+        "4": {
+            "shared": {
+                "writes_per_s": {
+                    "median": 14377.914159011361,
+                    "min": 13199.442587539528,
+                    "max": 15463.237023783038
+                },
+                "p50_ms": {
+                    "median": 0.0378,
+                    "min": 0.0349,
+                    "max": 0.041
+                },
+                "p95_ms": {
+                    "median": 0.081,
+                    "min": 0.0793,
+                    "max": 0.0897
+                },
+                "p99_ms": {
+                    "median": 0.18415,
+                    "min": 0.1618,
+                    "max": 0.2186
+                },
+                "max_ms": {
+                    "median": 424.62969999999996,
+                    "min": 251.5107,
+                    "max": 485.0085
+                },
+                "start_skew_ms": {
+                    "median": 0.0475,
+                    "min": 0.0408,
+                    "max": 0.0556
+                },
+                "all_workers_overlap_ms": {
+                    "median": 259.25155,
+                    "min": 194.4161,
+                    "max": 292.6475
+                },
+                "verified_rows": 32000,
+                "lock_errors": 0
+            },
+            "independent": {
+                "writes_per_s": {
+                    "median": 37514.55070069332,
+                    "min": 35726.08808267017,
+                    "max": 43125.19675871021
+                },
+                "p50_ms": {
+                    "median": 0.06665,
+                    "min": 0.0458,
+                    "max": 0.0724
+                },
+                "p95_ms": {
+                    "median": 0.14679999999999999,
+                    "min": 0.1195,
+                    "max": 0.1779
+                },
+                "p99_ms": {
+                    "median": 0.36965000000000003,
+                    "min": 0.2642,
+                    "max": 0.392
+                },
+                "max_ms": {
+                    "median": 17.2423,
+                    "min": 14.389,
+                    "max": 19.5155
+                },
+                "start_skew_ms": {
+                    "median": 0.046200000000000005,
+                    "min": 0.0322,
+                    "max": 0.055
+                },
+                "all_workers_overlap_ms": {
+                    "median": 183.15145,
+                    "min": 163.204,
+                    "max": 192.782
+                },
+                "verified_rows": 32000,
+                "lock_errors": 0
+            }
+        }
+    }
+}

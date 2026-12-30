@@ -21,9 +21,9 @@ class CreateTenantDatabaseCommand extends Command
 
         $result = $tenants->provision($tenant);
 
-        $this->line('Tenant key: ' . $result->tenant->tenantKey);
-        $this->line('Database path: ' . $result->path);
-        $this->line('Status: ' . ($result->created ? 'Created' : 'Already exists'));
+        $this->line('Tenant key: '.$result->tenant->tenantKey);
+        $this->line('Database path: '.$result->path);
+        $this->line('Status: '.($result->created ? 'Created' : 'Already exists'));
 
         return self::SUCCESS;
     }

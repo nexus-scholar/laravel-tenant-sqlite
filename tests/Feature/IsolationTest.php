@@ -43,4 +43,3 @@ it('keeps tenant rows isolated between two users', function (): void {
         expect(TenantNote::query()->first()?->name)->toBe('A only');
     });
 });
-

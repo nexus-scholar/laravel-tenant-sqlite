@@ -8,7 +8,5 @@ use NexusScholar\LaravelTenantSqlite\Support\TenantContext;
 
 class TenantDatabaseActivated
 {
-    public function __construct(public readonly TenantContext $context)
-    {
-    }
+    public function __construct(public readonly TenantContext $context) {}
 }

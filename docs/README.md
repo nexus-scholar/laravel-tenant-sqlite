@@ -27,3 +27,9 @@ Do not build a UI.
 - Keep tenant business data in SQLite files and package metadata in the app database.
 - Use a dedicated `tenant` connection name.
 - Keep tenant migrations separate from the app's main migrations.
+
+[Workspace recovery and transfer](09-workspace-recovery.md)
+
+[Optional Laravel AI integration](10-laravel-ai.md)
+
+[Performance benchmarks and operational guidance](11-performance.md)

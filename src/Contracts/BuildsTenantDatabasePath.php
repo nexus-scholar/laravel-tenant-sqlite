@@ -8,4 +8,3 @@ interface BuildsTenantDatabasePath
 {
     public function build(string $tenantKey): string;
 }
-

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation · Laravel Tenant SQLite</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="docs.js"></script>
+<script defer src="walkthrough.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="./"><img src="mark.svg" width="43" height="43" alt="">Tenant SQLite</a>
+<nav><a href="./" data-ar="الرئيسية">Home</a><a href="#start" data-ar="التثبيت">Install</a><a href="#recovery" data-ar="الاستعادة">Recovery</a></nav>
+<button id="language" lang="ar">العربية</button>
+</div></header>
+<main class="wrap guide">
+<div class="label" dir="ltr">LARAVEL TENANT SQLITE &nbsp; / &nbsp; 1.1</div>
+<h1 data-ar="دليل المطوّر">Developer guide</h1>
+<p data-ar="تحتفظ قاعدة البيانات المركزية بالحسابات وسجل المستأجرين. لكل مستأجر ملف مستقل لجداول التطبيق. تحقّق من صلاحيات المستخدم قبل اختيار المستأجر.">Keep accounts and the tenant registry on your central connection. Each tenant gets a separate application database. Authorize access before selecting a tenant.</p>
+<div class="actions"><a href="#tables" data-ar="الجداول">Tables</a><a href="#scope" data-ar="الاتصال">Connections</a><a href="#upgrade" data-ar="الترقية">Upgrade</a><a href="#ai" data-ar="الذكاء الاصطناعي">Laravel AI</a></div>
+<h2 id="start" data-ar="١. تثبيت الحزمة">1. Install the package</h2>
+<p data-ar="تحتاج إلى PHP 8.3 أو أحدث وLaravel 12 أو 13 وإضافة PDO SQLite. نفّذ الأوامر من مجلّد التطبيق.">Use PHP 8.3 or later, Laravel 12 or 13 and PDO SQLite. Run these commands from the application root.</p>
+<pre>composer require nexus-scholar/laravel-tenant-sqlite:^1.1
+php artisan tenant-database:install
+php artisan migrate</pre>
+<p data-ar="راجع إعدادات التخزين في config/tenant-database.php. احفظ الملفات خارج المجلّد العام وامنح عامل الطابور صلاحية الوصول إليها.">Review storage settings in config/tenant-database.php. Keep database files outside the public directory and give queue workers access to the same files.</p>
+<h2 id="tables" data-ar="٢. إنشاء جدول لكل مستأجر">2. Define a tenant table</h2>
+<p data-ar="ضع هذا الملف في مسار ترحيلات المستأجرين كي لا يُنشأ جدول المشاريع في قاعدة البيانات المركزية.">Save this migration at the path shown to keep projects out of the central database.</p>
+<pre>&lt;?php
+// database/migrations/tenant/0001_create_projects_table.php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::connection('tenant')->create('projects', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::connection('tenant')->dropIfExists('projects');
+    }
+};</pre>
+<p data-ar="اربط النموذج باتصال المستأجر.">Bind the model to the tenant connection.</p>
+<pre>&lt;?php
+// app/Models/Project.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use NexusScholar\LaravelTenantSqlite\Concerns\UsesTenantConnection;
+
+class Project extends Model
+{
+    use UsesTenantConnection;
+
+    protected $fillable = ['name'];
+}</pre>
+<h2 id="scope" data-ar="٣. تهيئة مساحة العمل وقراءة البيانات">3. Provision and query a workspace</h2>
+<p data-ar="جرّب المثال في Tinker بمفتاح جديد في تطبيق تجريبي. في التطبيق الفعلي استخدم هوية مصرحًا بها من الخادم.">Try a fresh key in Artisan Tinker in a disposable app. In production, supply an authorized server-side identity. Provision and migrate during onboarding.</p>
+<pre>use App\Models\Project;
+use NexusScholar\LaravelTenantSqlite\Facades\TenantDatabase;
+
+TenantDatabase::provision('alpha');
+TenantDatabase::migrate('alpha');
+TenantDatabase::run('alpha', function () {
+    Project::create(['name' => 'Atlas']);
+    return Project::pluck('name')->all();
+});</pre>
+<p data-ar="النتيجة المتوقعة هي Atlas. اجمع الاستعلامات في نطاق واحد وأتمّ تحميل النتائج قبل الخروج منه.">Expect an array containing Atlas. Group related queries in one scope and load the results before leaving it. In queued jobs, resolve the authorized tenant again inside the worker.</p>
+<h3 data-ar="مثال تفاعلي للتبديل بين ملفين">Try a nested switch · simulation</h3>
+<p data-ar="بعد المثال السابق أنشئ بيتا بالترحيل نفسه. شغّل المثال مرة واحدة. ستظهر النتائج بالترتيب Atlas ثم Oasis ثم Atlas.">After the first example, give beta the same table. Run this once. The three reads print Atlas, Oasis and Atlas, in that order. Step through the diagram to see why.</p>
+<pre>TenantDatabase::provision('beta');
+TenantDatabase::migrate('beta');
+TenantDatabase::run('alpha', function () {
+    dump(Project::sole()->name);
+    TenantDatabase::run('beta', function () {
+        Project::create(['name' => 'Oasis']);
+        dump(Project::sole()->name);
+    });
+    dump(Project::sole()->name);
+});</pre>
+<div class="walk"></div>
+<h2 id="recovery" data-ar="٤. التصدير والاستعادة">4. Export and recover</h2>
+<h3 data-ar="محاكاة نسخ مشروع إلى مساحة جديدة">Follow one project through an import · simulation</h3>
+<div class="walk"></div>
+<p data-ar="يتطلّب التصدير SQLite 3.27 أو أحدث وإضافة ZIP. استخدم المسار الذي يطبعه أمر التصدير. لا يشمل الأرشيف الحسابات المركزية أو المرفقات.">Exports require SQLite 3.27+ and ext-zip. Replace the example path with the printed archive path. Central accounts and external attachments are excluded.</p>
+<pre>php artisan tenant-database:stats
+php artisan tenant-database:export alpha
+php artisan tenant-database:verify "/path/to/export.zip"</pre>
+<p data-ar="تحقّق من المصدر والملكية. للاستنساخ استخدم مفتاحًا جديدًا. للاستعادة أوقف الطلبات والمهام وأغلق الاتصالات وخذ نسخة مستقلة قبل استبدال الملف. اختر أمرًا واحدًا.">Check provenance and ownership separately. Choose one operation. Import creates a new tenant. Restore replaces the registered tenant’s data. Before restoring, take an independent backup, stop requests and workers, and close open connections.</p>
+<pre>php artisan tenant-database:import new-workspace "/path/to/export.zip"</pre>
+<pre>php artisan tenant-database:restore alpha "/path/to/export.zip" --force</pre>
+<h2 id="upgrade" data-ar="٥. الترقية من الإصدار 1.0.0">5. Upgrade from 1.0.0</h2>
+<p data-ar="اختبر الترقية على نسخة احتياطية. احتفظ بالإعدادات المنشورة وراجع الخدمات المخصّصة. قارن السجل والبيانات بعد الترقية واختبر الاستعادة قبل إعادة تشغيل المهام.">Rehearse on a copy. Retain your published configuration and review custom service bindings. Compare registry entries and known tenant rows and test recovery before restarting workers.</p>
+<pre>composer require nexus-scholar/laravel-tenant-sqlite:^1.1
+php artisan migrate
+php artisan config:cache
+php artisan tenant-database:stats</pre>
+<h2 id="ai" data-ar="٦. ذاكرة المحادثة الاختيارية">6. Optional Laravel AI memory</h2>
+<p data-ar="ثبّت Laravel AI في التطبيق فقط. ضع ترحيلات المحادثات في قاعدة المستأجر إذا أردت نقلها مع مساحة العمل. اختبر العزل بين حسابين باستخدام الاستجابات الوهمية.">Install Laravel AI separately in the application. For portable tenant history, migrate conversation tables into the tenant database and use a conversation store bound to that connection. Test two workspaces with SDK fakes before enabling real prompts.</p>
+<h2 data-ar="تجارب مستقبلية">Future experiments</h2>
+<p data-ar="ندرس مكتبات مستقلة لإدارة المستأجرين بلُغتَي Go وRust واختبار توافقها مع ملفات SQLite المصدّرة من Laravel. لا يوفّر هذا الإصدار دعمًا لهاتين اللغتين.">We’re considering standalone Go and Rust tenant libraries and experiments with SQLite files exported from Laravel. Compatibility is unverified. This release supports Laravel only.</p>
+</main>
+<footer class="wrap row"><a href="./" data-ar="الرئيسية">Home</a><a href="#start" data-ar="العودة للأعلى">Back to installation ↑</a></footer>
+</body></html>

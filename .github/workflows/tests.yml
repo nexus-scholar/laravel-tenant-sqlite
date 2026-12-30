@@ -2,37 +2,70 @@ name: Tests
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  locked:
+    name: Locked dependencies and code quality
     runs-on: ubuntu-latest
-    
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, zip
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer analyse
+      - run: composer format:check
+      - run: composer test
+
+      - name: Check benchmark correctness on small disposable datasets
+        run: |
+          php benchmarks/artisan tenant-database:benchmark --tenants=3 --iterations=5 --output=core-smoke.json
+          php benchmarks/artisan tenant-database:benchmark --suite=scope --iterations=2 --output=scope-smoke.json
+          php benchmarks/contention.php --workers=2 --iterations=20 > writers-smoke.json
+
+  compatibility:
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: [8.3, 8.4]
-        laravel: [13.*]
-
-    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
-
+        php: ['8.3', '8.4', '8.5', '8.6']
+        laravel: [12, 13]
+        exclude:
+          - laravel: 12
+            php: '8.6'
+        include:
+          - laravel: 12
+            testbench: ^10.15
+          - laravel: 13
+            testbench: ^11.5
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
+          extensions: mbstring, pdo_sqlite, zip
           coverage: none
-
-      - name: Install dependencies
+      - name: Resolve the selected framework and Testbench
         run: |
-          composer require "illuminate/support:${{ matrix.laravel }}" "illuminate/database:${{ matrix.laravel }}" --no-interaction --no-update
-          composer update --prefer-dist --no-interaction --no-progress
-
-      - name: Execute tests
-        run: vendor/bin/pest
+          composer update --prefer-dist --no-interaction --no-progress \
+            --with "laravel/framework:${{ matrix.laravel }}.*" \
+            --with "orchestra/testbench:${{ matrix.testbench }}"
+          composer show laravel/framework
+          composer show orchestra/testbench
+      - run: composer test
+      - name: Test a fresh application without Testbench
+        if: matrix.php == '8.5'
+        run: php tests/Consumer/smoke.php ${{ matrix.laravel }}
+      - name: Test optional Laravel AI conversation storage and portability
+        if: matrix.php == '8.5'
+        run: php tests/Consumer/smoke.php ${{ matrix.laravel }} --ai

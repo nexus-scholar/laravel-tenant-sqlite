@@ -31,24 +31,24 @@ abstract class TestCase extends Orchestra
 
         $app['config']->set(
             'tenant-database.base_path',
-            __DIR__ . '/temp/tenant-databases'
+            __DIR__.'/temp/tenant-databases'
         );
 
-        $app['config']->set('tenant-database.backup.directory', __DIR__ . '/temp/tenant-backups');
-        $app['config']->set('tenant-database.archive.directory', __DIR__ . '/temp/tenant-archives');
+        $app['config']->set('tenant-database.backup.directory', __DIR__.'/temp/tenant-backups');
+        $app['config']->set('tenant-database.archive.directory', __DIR__.'/temp/tenant-archives');
 
         $app['config']->set('tenant-database.tenant_migration_paths', [
-            __DIR__ . '/Fixtures/migrations/tenant',
+            __DIR__.'/Fixtures/migrations/tenant',
         ]);
 
-        File::ensureDirectoryExists(__DIR__ . '/temp/tenant-databases');
-        File::ensureDirectoryExists(__DIR__ . '/temp/tenant-backups');
-        File::ensureDirectoryExists(__DIR__ . '/temp/tenant-archives');
+        File::ensureDirectoryExists(__DIR__.'/temp/tenant-databases');
+        File::ensureDirectoryExists(__DIR__.'/temp/tenant-backups');
+        File::ensureDirectoryExists(__DIR__.'/temp/tenant-archives');
     }
 
     protected function defineDatabaseMigrations(): void
     {
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
@@ -59,9 +59,8 @@ abstract class TestCase extends Orchestra
 
     protected function tearDown(): void
     {
-        File::deleteDirectory(__DIR__ . '/temp');
+        File::deleteDirectory(__DIR__.'/temp');
 
         parent::tearDown();
     }
 }
-

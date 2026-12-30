@@ -6,6 +6,7 @@ namespace NexusScholar\LaravelTenantSqlite\Services;
 
 use Illuminate\Contracts\Console\Kernel;
 use NexusScholar\LaravelTenantSqlite\Contracts\MigratesTenantDatabase;
+use NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseMigrated;
 use NexusScholar\LaravelTenantSqlite\Exceptions\TenantMigrationFailed;
 use NexusScholar\LaravelTenantSqlite\Models\TenantDatabaseRecord;
 use NexusScholar\LaravelTenantSqlite\Support\MigrationResult;
@@ -14,9 +15,7 @@ use Throwable;
 
 class TenantDatabaseMigrator implements MigratesTenantDatabase
 {
-    public function __construct(private readonly Kernel $artisan)
-    {
-    }
+    public function __construct(private readonly Kernel $artisan) {}
 
     public function migrate(TenantContext $context, bool $fresh = false, bool $seed = false): MigrationResult
     {
@@ -59,7 +58,7 @@ class TenantDatabaseMigrator implements MigratesTenantDatabase
                 seed: $seed,
             );
 
-            event(new \NexusScholar\LaravelTenantSqlite\Events\TenantDatabaseMigrated($result));
+            event(new TenantDatabaseMigrated($result));
 
             return $result;
         } catch (Throwable $e) {
@@ -71,4 +70,3 @@ class TenantDatabaseMigrator implements MigratesTenantDatabase
         }
     }
 }
-

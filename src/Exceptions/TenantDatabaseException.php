@@ -6,7 +6,4 @@ namespace NexusScholar\LaravelTenantSqlite\Exceptions;
 
 use RuntimeException;
 
-class TenantDatabaseException extends RuntimeException
-{
-}
-
+class TenantDatabaseException extends RuntimeException {}

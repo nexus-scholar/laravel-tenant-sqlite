@@ -11,4 +11,3 @@ interface ProvisionsTenantDatabase
 {
     public function provision(TenantContext $context): ProvisionResult;
 }
-

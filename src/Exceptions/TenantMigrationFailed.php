@@ -4,7 +4,4 @@ declare(strict_types=1);
 
 namespace NexusScholar\LaravelTenantSqlite\Exceptions;
 
-class TenantMigrationFailed extends TenantDatabaseException
-{
-}
-
+class TenantMigrationFailed extends TenantDatabaseException {}

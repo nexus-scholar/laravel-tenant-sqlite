@@ -11,4 +11,3 @@ interface BacksUpTenantDatabase
 {
     public function backup(TenantContext $context, ?string $name = null, bool $compress = false): BackupResult;
 }
-

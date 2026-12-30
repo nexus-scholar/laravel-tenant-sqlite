@@ -11,7 +11,5 @@ final class MigrationResult
         public readonly bool $ran,
         public readonly bool $fresh,
         public readonly bool $seed,
-    ) {
-    }
+    ) {}
 }
-

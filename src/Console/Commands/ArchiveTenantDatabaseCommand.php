@@ -17,10 +17,9 @@ class ArchiveTenantDatabaseCommand extends Command
     {
         $result = $tenants->archive($this->argument('tenant'));
 
-        $this->line('Tenant key: ' . $result->tenant->tenantKey);
-        $this->line('Archive path: ' . $result->path);
+        $this->line('Tenant key: '.$result->tenant->tenantKey);
+        $this->line('Archive path: '.$result->path);
 
         return self::SUCCESS;
     }
 }
-

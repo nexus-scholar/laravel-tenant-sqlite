@@ -11,4 +11,3 @@ interface ArchivesTenantDatabase
 {
     public function archive(TenantContext $context): ArchiveResult;
 }
-

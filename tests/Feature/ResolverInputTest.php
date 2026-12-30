@@ -37,7 +37,6 @@ it('accepts TenantContext input directly', function (): void {
 });
 
 it('rejects unsupported tenant input', function (): void {
-    expect(fn () => TenantDatabase::activate(new stdClass()))
+    expect(fn () => TenantDatabase::activate(new stdClass))
         ->toThrow(InvalidArgumentException::class, 'Unsupported tenant input');
 });
-

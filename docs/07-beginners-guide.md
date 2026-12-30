@@ -9,7 +9,7 @@ In a **multi-tenant** application, each user (or "tenant") gets their own isolat
 
 **Benefits:**
 - **Security:** It is impossible for User A to accidentally query User B's data.
-- **Backups:** You can back up or restore a single user's data just by copying a single file.
+- **Backups:** Use the package backup command to create a consistent snapshot, including committed WAL data.
 - **Portability:** Moving a user's data to a different server or region is as easy as moving a file.
 
 ---

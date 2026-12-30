@@ -11,4 +11,3 @@ interface PurgesTenantDatabase
 {
     public function purge(TenantContext $context, bool $force = false): PurgeResult;
 }
-

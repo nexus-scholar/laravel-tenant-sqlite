@@ -8,7 +8,5 @@ use NexusScholar\LaravelTenantSqlite\Support\PurgeResult;
 
 class TenantDatabasePurged
 {
-    public function __construct(public readonly PurgeResult $result)
-    {
-    }
+    public function __construct(public readonly PurgeResult $result) {}
 }
