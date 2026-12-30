@@ -13,42 +13,65 @@ const flows = [
     ['new-workspace.sqlite','Atlas','Import into a new file. Editing the copy leaves alpha unchanged.','نستورد ملفًا جديدًا. تعديل النسخة لا يغيّر ألفا.']
   ]
 ];
+const operations = [
+  ["run('alpha')", "run('beta')", "return → alpha", "return → app"],
+  ["SELECT * FROM projects", "export('alpha')", "verify($archive)", "import('new-workspace')"]
+];
 document.querySelectorAll('.walk').forEach((box, i) => {
   const frames = flows[i];
-  const names = [...new Set(frames.map(f => f[0]))];
   let step = 0, timer;
-  box.innerHTML = '<div class="stops" dir="ltr"></div><output dir="ltr"></output><p aria-live="polite"></p><div class="controls"><button></button><button></button><button></button></div>';
-  const buttons = box.querySelectorAll('button');
-  const stops = names.map(name => {
-    const node = document.createElement('span');
-    node.textContent = name;
-    box.firstChild.append(node);
-    return node;
+  box.innerHTML = '<div class="traceHead"><strong></strong><output dir="ltr"></output></div><div class="traceBody"><div class="steps"></div><div class="inspect"><dl><dt></dt><dd dir="ltr"></dd><dt></dt><dd dir="ltr"></dd></dl><p aria-live="polite"></p></div></div><div class="controls"><button></button><button></button><button></button></div>';
+  const controls = box.querySelectorAll('.controls button');
+  const steps = operations[i].map((operation, index) => {
+    const row = document.createElement('button');
+    row.dir = 'ltr';
+    row.textContent = '0' + (index+1) + '   ' + operation;
+    row.onclick = () => { stop(); step = index; draw(); };
+    box.querySelector('.steps').append(row);
+    return row;
   });
   function draw() {
     const ar = document.documentElement.lang === 'ar';
     const frame = frames[step];
-    stops.forEach((node,k) => node.classList.toggle('lit', names[k] === frame[0]));
-    box.querySelector('output').textContent = (step+1) + '/4   ·   ' + frame[0] + ' → ' + frame[1];
+    box.querySelector('strong').textContent = i
+      ? (ar ? 'سجل نقل البيانات' : 'Transfer trace')
+      : (ar ? 'سجل الاتصال' : 'Connection trace');
+    box.querySelector('output').textContent = (step+1) + ' / ' + frames.length;
+    steps.forEach((node,k) => {
+      if (k === step) node.setAttribute('aria-current','step');
+      else node.removeAttribute('aria-current');
+    });
+    const labels = box.querySelectorAll('dt');
+    labels[0].textContent = i ? (ar ? 'الملف' : 'File') : (ar ? 'الاتصال النشط' : 'Active connection');
+    labels[1].textContent = ar ? 'النتيجة' : 'Result';
+    box.querySelectorAll('dd').forEach((el,k) => el.textContent = frame[k]);
     box.querySelector('p').textContent = frame[ar ? 3 : 2];
-    const words = ar ? ['السابق',timer ? 'إيقاف' : 'تشغيل','التالي'] : ['Back',timer ? 'Pause' : 'Play','Next'];
-    buttons.forEach((button,k) => button.textContent = words[k]);
+    const words = ar ? ['السابق',timer ? 'إيقاف' : step === 3 ? 'إعادة' : 'تشغيل','التالي'] :
+      ['Back',timer ? 'Pause' : step === 3 ? 'Replay' : 'Play','Next'];
+    controls.forEach((button,k) => button.textContent = words[k]);
+    controls[0].disabled = step === 0;
+    controls[2].disabled = step === frames.length - 1;
+    box.style.setProperty('--progress', ((step+1)/frames.length*100)+'%');
   }
   function stop() { clearInterval(timer); timer = null; }
-  function advance(delta) { step = (step + delta + frames.length) % frames.length; draw(); }
-  buttons[0].onclick = () => { stop(); advance(-1); };
-  buttons[2].onclick = () => { stop(); advance(1); };
-  buttons[1].onclick = () => {
+  function advance(delta) {
+    step += delta;
+    if (step === frames.length - 1) stop();
+    draw();
+  }
+  controls[0].onclick = () => { stop(); advance(-1); };
+  controls[2].onclick = () => { stop(); advance(1); };
+  controls[1].onclick = () => {
     if (timer) stop();
     else {
       if (step === frames.length - 1) step = 0;
-      timer = setInterval(() => {
-        if (step === frames.length - 2) stop();
-        advance(1);
-      }, 3600);
+      timer = setInterval(() => advance(1), 4800);
     }
     draw();
   };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && timer) { stop(); draw(); }
+  });
   document.getElementById('language').addEventListener('click', draw);
   draw();
 });

@@ -72,17 +72,30 @@ nav{order:3;width:100%;justify-content:center}
 .guide h2{margin-top:48px;scroll-margin-top:20px}
 .guide pre{direction:ltr;text-align:left;color:var(--paper);background:var(--ink);border-radius:15px;padding:20px;font-size:15px;line-height:1.65}
 .guide .actions a{color:var(--green);text-decoration:underline}
-.walk{background:var(--mint);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,3vw,26px);margin:20px 0}
-.stops,.controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.stops{position:relative;isolation:isolate}
-.stops:before{position:absolute;content:"";height:3px;background:var(--green);width:100%;z-index:-1}
-.stops span{flex:1;min-width:0;background:white;border:1px solid var(--ink);border-radius:10px;text-align:center;padding:12px 4px;font:bold clamp(11px,2vw,15px) monospace;overflow-wrap:anywhere}
-.stops .lit,.controls button:nth-child(2){background:var(--sun);box-shadow:0 3px var(--ink)}
-.walk output{display:block;text-align:center;font:bold 15px monospace;padding:24px 0 4px;overflow-wrap:anywhere}
-.walk p{min-height:4.8em}
-.controls button{padding:7px 12px}
+.walk{margin:24px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:white}
+.traceHead,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px}
+.traceHead{background:var(--ink);color:white;position:relative}
+.traceHead:after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:3px;width:var(--progress);background:#6bd5b2}
+.traceBody{display:grid;grid-template-columns:45% 1fr}
+.steps{background:#f4f7f5;padding:16px 0}
+.steps button{display:block;width:100%;background:transparent;text-align:left;border:none;border-left:3px solid transparent;border-radius:0;font:14px/1.6 Consolas,monospace;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.steps button:hover{background:#ebf0ee}
+.steps [aria-current]{background:#d9eee6;border-color:var(--green);color:#074d43;font-weight:700}
+.steps button:focus-visible{outline-offset:-3px}
+.inspect{padding:18px 22px;min-width:0}
+.inspect dl{margin:0}
+.inspect dt{font-weight:600;font-size:13px;color:var(--muted)}
+.inspect dd{margin:0 0 12px;font:600 16px/1.65 monospace;overflow-wrap:anywhere}
+.inspect p{margin-bottom:0;font-size:16px;min-height:4.8em}
+.controls{border-top:1px solid var(--line)}
+.controls button{padding:6px 14px;border-radius:7px;border-color:var(--line);font-size:15px}
+.controls button:nth-child(2){background:var(--ink);color:white;min-width:6em}
+.controls button:disabled{opacity:.45;cursor:default}
+@media(max-width:680px){.traceBody{display:block}.steps{padding:0}.steps button{padding:8px}.controls{padding:10px}.controls button{padding:6px 8px}}
 @media(prefers-reduced-motion:no-preference){
-.stops .lit,.result li{animation:arrive .42s ease-out}
+.traceHead:after{transition:width .32s ease}
+.steps button{transition:background-color .22s,border-color .22s}
+.result li{animation:arrive .42s ease-out}
 @keyframes arrive{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
 .sim:not(.second) .map path:first-child,.second .map path:last-child{stroke-dasharray:180;animation:connect .5s ease-out}
 @keyframes connect{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
